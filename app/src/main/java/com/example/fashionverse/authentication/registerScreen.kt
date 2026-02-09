@@ -88,5 +88,7 @@ fun RegisterScreen(){
             )
             append("Login")
         }
+
+        Text(text=annotatedString)
     }
 }
