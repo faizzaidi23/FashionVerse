@@ -16,9 +16,9 @@ update authState whenever the firebase changes
 
 class AuthRepositoryImplementation(
     private val firebaseAuth:FirebaseAuth
-){
+): AuthRepository{
     private val _authState=MutableStateFlow<AuthState>(AuthState.loading)
-    val authState:StateFlow<AuthState> =_authState
+    override val authState:StateFlow<AuthState> =_authState
 
     init{
         val currentUser=firebaseAuth.currentUser
@@ -29,7 +29,7 @@ class AuthRepositoryImplementation(
         }
     }
 
-    suspend fun login(email: String,password: String){
+    override suspend fun login(email: String, password: String){
         _authState.value= AuthState.loading
         try{
             val result=firebaseAuth.signInWithEmailAndPassword(email,password).await()
@@ -41,7 +41,7 @@ class AuthRepositoryImplementation(
         }
     }
 
-    suspend fun register(
+    override suspend fun register(
         name: String,
         email: String,
         password: String
@@ -56,7 +56,7 @@ class AuthRepositoryImplementation(
         }
     }
 
-    suspend fun logout(){
+    override suspend fun logout(){
         firebaseAuth.signOut()
         _authState.value= AuthState.Unauthenticated
     }

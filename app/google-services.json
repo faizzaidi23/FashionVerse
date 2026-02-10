@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "650790678591",
+    "project_id": "fashionverse1214",
+    "storage_bucket": "fashionverse1214.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:650790678591:android:638993109b851dc83a088a",
+        "android_client_info": {
+          "package_name": "com.example.fashionverse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRePIj13aaMBSRzTlKdegzhqW_rqMN9vM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
