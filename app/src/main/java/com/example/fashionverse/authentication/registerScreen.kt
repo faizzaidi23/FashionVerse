@@ -119,7 +119,7 @@ fun RegisterScreen(
                     tag="login",
                     styles = TextLinkStyles(style= SpanStyle(color=Color.Blue,fontSize=24.sp)),
                     linkInteractionListener = {
-                        onLoginClick
+                        onLoginClick()
                     }
                 )
             )

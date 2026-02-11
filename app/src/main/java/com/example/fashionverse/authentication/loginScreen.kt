@@ -16,14 +16,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun LoginScreen(
-    viewModel: AuthViewModel=viewModel(factory= AuthViewModelFactory())
+    viewModel: AuthViewModel=viewModel(factory= AuthViewModelFactory()),
+    onRegisterClick:()-> Unit
 ){
 
     val authState by viewModel.authState.collectAsState()
@@ -59,6 +66,7 @@ fun LoginScreen(
             label={Text("Password")}
         )
 
+        Spacer(modifier=Modifier.height(20.dp))
         Button(
             onClick = {
                 viewModel.login(email,password)
@@ -66,6 +74,27 @@ fun LoginScreen(
         ){
             Text("Login", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
+
+        val annotatedString= buildAnnotatedString {
+            withStyle(style= SpanStyle(fontSize = 14.sp,color=Color.Black)){
+                append("New user:")
+            }
+            pushLink(
+                LinkAnnotation.Clickable(
+                    tag="register",
+                    styles= TextLinkStyles(style= SpanStyle(fontSize = 28.sp,color=Color.Blue)),
+                    linkInteractionListener= {
+                            onRegisterClick()
+                    }
+                )
+            )
+            append("Register")
+
+        }
+
+        Text(text=annotatedString)
+
+
 
     }
 }
