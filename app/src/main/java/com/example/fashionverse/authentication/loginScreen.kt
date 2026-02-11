@@ -105,7 +105,7 @@ fun LoginScreen(
 
         Spacer(modifier=Modifier.height(20.dp))
 
-        if(authState is AuthState.loading){
+        if(authState is AuthState.Loading){
             CircularProgressIndicator()
         }else{
             Button(

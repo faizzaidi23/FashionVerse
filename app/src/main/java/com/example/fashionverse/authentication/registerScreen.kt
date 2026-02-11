@@ -120,7 +120,7 @@ fun RegisterScreen(
             )
         }
         Spacer(Modifier.height(5.dp))
-        if(authState is AuthState.loading){
+        if(authState is AuthState.Loading){
             CircularProgressIndicator()
         }else{
                     Button(

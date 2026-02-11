@@ -35,4 +35,11 @@ class AuthViewModel(
             authRepository.logout()
         }
     }
+
+    //For future features
+    fun updateProfile(displayName: String?=null, photoUrl: String?=null){
+        viewModelScope.launch{
+            authRepository.updateUserProfile(displayName,photoUrl)
+        }
+    }
 }

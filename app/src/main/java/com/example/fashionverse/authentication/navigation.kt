@@ -33,15 +33,15 @@ fun AuthNavigation(){
                     launchSingleTop=true
                 }
             }
-            is AuthState.Unauthenticated{
-                //making sure we are on the login screen when unauthenticated
-                if(navController.currentDestination?route =="home"){
+            is AuthState.Unauthenticated -> {
+                // Making sure we are on the login screen when unauthenticated
+                if(navController.currentDestination?.route == "home"){  // FIXED: Added ? before .route
                     navController.navigate("login"){
-                        popUpTo(0){inclusive=true}
+                        popUpTo(0){ inclusive = true }
                     }
                 }
             }
-            else -> {}
+            else -> { }
 
         }
     }

@@ -3,6 +3,8 @@ package com.example.fashionverse.authentication
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,19 +75,48 @@ class AuthRepositoryImplementation(
                 displayName=name
             }
             user.updateProfile(profileUpdates).await()
-            //updating the auth state with user data
+            //updating the auth state with user data-- by this the authState value will be changed to authenticated
             _authState.value=AuthState.Authenticated(
                 userId=user.uid,
                 email=user.email,
                 displayName = name
             )
         }catch(e: Exception){
-            _authState.value= AuthState.Error(e.message?:"Registration Failed")
+            val errorMessage=when(e){
+                is FirebaseAuthWeakPasswordException->"Password is too weak.Use at least 6 characters"
+                is FirebaseAuthUserCollisionException->"An account with this email already exists"
+                is FirebaseAuthInvalidCredentialsException->"Invalid email format"
+
+                else->e.message?:"Registration failed"
+            }
+            _authState.value=AuthState.Error(errorMessage)
         }
     }
 
     override suspend fun logout(){
         firebaseAuth.signOut()
         _authState.value= AuthState.Unauthenticated
+    }
+
+    //for future features like profile editing
+    override suspend fun updateUserProfile(name: String?, photoUrl: String?) {
+        try{
+            val user=firebaseAuth.currentUser?:throw Exception("No user logged in")
+
+            val profileUpdates=userProfileChangeRequest {
+                displayName?.let{this.displayName=it}
+                photoUrl?.let{this.photoUri=android.net.Uri.parse(it)}
+            }
+
+            user.updateProfile(profileUpdates).await()
+
+            _authState.value=AuthState.Authenticated(
+                userId=user.uid,
+                email=user.email,
+                displayName = user.displayName
+            )
+        }catch(e:Exception){
+            _authState.value= AuthState.Error(e.message?:"Failed to update profile")
+        }
     }
 }
