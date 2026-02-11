@@ -26,4 +26,9 @@ interface AuthRepository{
         password: String
     )
     suspend fun logout()
+
+    suspend fun updateUserProfile(
+        displayName:String?=null,
+        photoUrl:String?=null
+    )
 }

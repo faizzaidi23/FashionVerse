@@ -1,5 +1,6 @@
 package com.example.fashionverse.authentication
 
+import android.R.attr.onClick
 import android.R.attr.tag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,8 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +29,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -44,10 +50,10 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("")}
     var confirmPassword by remember{mutableStateOf("")}
 
-    var passwordError by remember{mutableStateOf("")}
+    var errorMessage by remember{mutableStateOf("")}
 
     Column(
-        modifier=Modifier.fillMaxSize(),
+        modifier=Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ){
@@ -55,59 +61,92 @@ fun RegisterScreen(
       Spacer(Modifier.height(15.dp))
         OutlinedTextField(
             value = name,
-            onValueChange = {name=it},
-            label = {Text("Name")}
+            onValueChange = {name=it
+                            errorMessage=""},
+            label = {Text("Name")},
+            singleLine = true,
+            isError=errorMessage.isNotEmpty() || authState is AuthState.Error
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value=email,
-            onValueChange = {email=it},
-            label={Text("Email")}
+            onValueChange = {email=it
+                            errorMessage=""},
+            label={Text("Email")},
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            singleLine = true,
+            isError=errorMessage.isNotEmpty() || authState is AuthState.Error
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value=password,
             onValueChange = {password=it
-                            passwordError=""},
+                            errorMessage=""},//it clears the error while typing
             label={Text("password")},
-            isError = passwordError.isNotEmpty()
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            singleLine = true,
+            isError = errorMessage.isNotEmpty() || authState is AuthState.Error
         )
         Spacer(Modifier.height(5.dp))
         OutlinedTextField(
             value=confirmPassword,
             onValueChange = {confirmPassword=it
-                            passwordError=""},
+                            errorMessage=""},
             label={Text("Confirm Password")},
-            isError = passwordError.isNotEmpty()
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions= KeyboardOptions(keyboardType = KeyboardType.Password),
+            singleLine=true,
+            isError=errorMessage.isNotEmpty() || authState is AuthState.Error
         )
 
-        if(passwordError.isNotEmpty()){
+        //displaying the validation errors
+        if(errorMessage.isNotEmpty()){
+            Spacer(Modifier.height(8.dp))
             Text(
-                text=passwordError,
+                text=errorMessage,
                 color=Color.Red,
                 fontSize=14.sp
             )
         }
 
+        //displaying the aut state errors
+        if(authState is AuthState.Error){
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text=(authState as AuthState.Error).message,
+                color=Color.Red,
+                fontSize=14.sp
+            )
+        }
         Spacer(Modifier.height(5.dp))
-        Button(
-            onClick = {
-                when{
-                    name.isBlank()->passwordError="Name cannot be empty"
-                    email.isBlank()->passwordError="Email cannot be empty"
-                    password.isBlank()->passwordError="Password can not be empty"
-                    password.length<6->passwordError="Password must be at least 6 digits long"
-                    password!=confirmPassword->passwordError="Passwords do not match"
+        if(authState is AuthState.loading){
+            CircularProgressIndicator()
+        }else{
+                    Button(
+                        onClick = {
+                            when{
+                                name.isBlank()->errorMessage="Name cannot be empty"
+                                email.isBlank()->errorMessage="Email cannot be empty"
+                                !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()->
+                                        errorMessage="Please enter a valid email"
+                                password.isBlank()->errorMessage="Password can not be empty"
+                                password.length<6->errorMessage="Password must be at least 6 digits long"
+                                confirmPassword.isBlank()->errorMessage="Please confirm your password"
+                                password!=confirmPassword->errorMessage="Passwords do not match"
 
-                    else->{
-                        viewModel.register(name,email,password)
+                                else->{
+                                    viewModel.register(name,email,password)
+                                }
+                            }
+
+                        }
+                    ){
+                        Text("Create Account", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
-            }
-        ){
-            Text("Create Account", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
+
 
 
         val annotatedString=buildAnnotatedString {

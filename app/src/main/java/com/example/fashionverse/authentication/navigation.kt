@@ -1,6 +1,10 @@
 package com.example.fashionverse.authentication
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
@@ -16,6 +20,32 @@ fun AuthNavigation(){
 
     val viewModel: AuthViewModel=viewModel(factory = AuthViewModelFactory())
 
+    //observing authentication state to handle the navigation
+    val authState by viewModel.authState.collectAsState()
+
+    //navigating to home when authenticated
+    LaunchedEffect(authState){
+        when(authState){
+            is AuthState.Authenticated->{
+                //navigating to home and clearing the back stack so user can not go back to the login page
+                navController.navigate("home"){
+                    popUpTo("login"){inclusive=true}
+                    launchSingleTop=true
+                }
+            }
+            is AuthState.Unauthenticated{
+                //making sure we are on the login screen when unauthenticated
+                if(navController.currentDestination?route =="home"){
+                    navController.navigate("login"){
+                        popUpTo(0){inclusive=true}
+                    }
+                }
+            }
+            else -> {}
+
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = "login"
@@ -27,7 +57,7 @@ fun AuthNavigation(){
             RegisterScreen(viewModel=viewModel, onLoginClick = {navController.navigate("login")})
         }
         composable("home"){
-            HomeScreen()
+            HomeScreen(viewModel=viewModel)
         }
     }
 }

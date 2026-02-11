@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +25,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,8 +43,11 @@ fun LoginScreen(
     var email by remember{ mutableStateOf("") }
     var password by remember{mutableStateOf("")}
 
+    //local error state for the validation purpose
+    var errorMessage by remember{mutableStateOf("")}
+
     Column(
-        modifier=Modifier.fillMaxSize(),
+        modifier=Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ){
@@ -54,26 +62,73 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = {email=it},
-            label={Text("Email")}
+            onValueChange = {email=it
+                            errorMessage=""},
+            label={Text("Email")},
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            singleLine=true,
+            isError = errorMessage.isNotEmpty() || authState is AuthState.Error
         )
 
         Spacer(Modifier.height(20.dp))
 
         OutlinedTextField(
             value=password,
-            onValueChange = {password=it},
-            label={Text("Password")}
+            onValueChange = {password=it
+                            errorMessage=""},
+            label={Text("Password")},
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            singleLine = true,
+            isError=errorMessage.isNotEmpty() || authState is AuthState.Error
         )
 
-        Spacer(modifier=Modifier.height(20.dp))
-        Button(
-            onClick = {
-                viewModel.login(email,password)
-            }
-        ){
-            Text("Login", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        //displaying validation or the auth errors
+        if(errorMessage.isNotEmpty()){
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text=errorMessage,
+                color=Color.Red,
+                fontSize=14.sp
+            )
         }
+
+        //display the auth state errors
+        if(authState is AuthState.Error){
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text=(authState as AuthState.Error).message,
+                color=Color.Red,
+                fontSize=14.sp
+            )
+        }
+
+        Spacer(modifier=Modifier.height(20.dp))
+
+        if(authState is AuthState.loading){
+            CircularProgressIndicator()
+        }else{
+            Button(
+                onClick = {
+
+                    when{
+                        email.isBlank()->errorMessage="Email cannot be empty"
+                        password.isBlank()->errorMessage="Password cannot be empty"
+                        !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()->
+                            errorMessage="Please enter a valid email address"
+
+                        else->{
+                            viewModel.login(email,password)
+                        }
+                    }
+
+                }
+            ){
+                Text("Login", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
 
         val annotatedString= buildAnnotatedString {
             withStyle(style= SpanStyle(fontSize = 14.sp,color=Color.Black)){
