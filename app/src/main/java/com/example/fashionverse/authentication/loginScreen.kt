@@ -9,6 +9,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -18,9 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun LoginScreen(){
+fun LoginScreen(
+    viewModel: AuthViewModel=viewModel(factory= AuthViewModelFactory())
+){
+
+    val authState by viewModel.authState.collectAsState()
 
     var email by remember{ mutableStateOf("") }
     var password by remember{mutableStateOf("")}
@@ -54,7 +60,9 @@ fun LoginScreen(){
         )
 
         Button(
-            onClick = {}
+            onClick = {
+                viewModel.login(email,password)
+            }
         ){
             Text("Login", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }

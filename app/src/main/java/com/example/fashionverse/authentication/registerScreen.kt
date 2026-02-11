@@ -12,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -28,13 +29,23 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun RegisterScreen(){
+fun RegisterScreen(
+    viewModel: AuthViewModel=viewModel(factory = AuthViewModelFactory()),
+    onLoginClick:()-> Unit
+){
+
+    val authState by viewModel.authState.collectAsState()
+
     var name by remember{ mutableStateOf("") }
     var email by remember{mutableStateOf("")}
     var password by remember { mutableStateOf("")}
     var confirmPassword by remember{mutableStateOf("")}
+
+    var passwordError by remember{mutableStateOf("")}
+
     Column(
         modifier=Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -56,18 +67,44 @@ fun RegisterScreen(){
         Spacer(Modifier.height(5.dp))
         OutlinedTextField(
             value=password,
-            onValueChange = {password=it},
-            label={Text("password")}
+            onValueChange = {password=it
+                            passwordError=""},
+            label={Text("password")},
+            isError = passwordError.isNotEmpty()
         )
         Spacer(Modifier.height(5.dp))
         OutlinedTextField(
             value=confirmPassword,
-            onValueChange = {confirmPassword=it},
-            label={Text("Confirm Password")}
+            onValueChange = {confirmPassword=it
+                            passwordError=""},
+            label={Text("Confirm Password")},
+            isError = passwordError.isNotEmpty()
         )
+
+        if(passwordError.isNotEmpty()){
+            Text(
+                text=passwordError,
+                color=Color.Red,
+                fontSize=14.sp
+            )
+        }
+
         Spacer(Modifier.height(5.dp))
         Button(
-            onClick = {}
+            onClick = {
+                when{
+                    name.isBlank()->passwordError="Name cannot be empty"
+                    email.isBlank()->passwordError="Email cannot be empty"
+                    password.isBlank()->passwordError="Password can not be empty"
+                    password.length<6->passwordError="Password must be at least 6 digits long"
+                    password!=confirmPassword->passwordError="Passwords do not match"
+
+                    else->{
+                        viewModel.register(name,email,password)
+                    }
+                }
+
+            }
         ){
             Text("Create Account", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
@@ -82,7 +119,7 @@ fun RegisterScreen(){
                     tag="login",
                     styles = TextLinkStyles(style= SpanStyle(color=Color.Blue,fontSize=24.sp)),
                     linkInteractionListener = {
-                        println("Login Clicked")
+                        onLoginClick
                     }
                 )
             )
