@@ -12,3 +12,4 @@ val Pink40 = Color(0xFF7D5260)
 
 val homeScreenHeader=Color(0xFFE6E9EE)
 val buttonColor=Color(0x80000000)
+val productFont=Color(0xFF333333)

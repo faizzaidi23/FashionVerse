@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.Sections.ProductSection
 import com.example.fashionverse.ui.theme.homeScreenHeader
 
 @Composable
@@ -30,19 +31,21 @@ fun HomeScreen(){
         bottomBar = {}
     ){
         internalPadding->
-//        Column(
-//            modifier=Modifier.fillMaxSize().padding(internalPadding),
-//            horizontalAlignment =Alignment.CenterHorizontally,
-//            verticalArrangement = Arrangement.Center
-//        ){
-//          Text("Welcome to the home screen")
-//        }
-
         LazyVerticalGrid(
             modifier=Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
             columns=GridCells.Fixed(2),
             state = rememberLazyGridState()
-        ){ }
+        ){
+            // Sample products - replace with your actual data
+            items(10) { index ->
+                ProductSection(
+                    title = "Product ${index + 1}",
+                    description = "This is a description for product ${index + 1}",
+                    price = (999 + index * 100),
+                    photos = listOf("https://via.placeholder.com/300") // Replace with actual URLs
+                )
+            }
+        }
 
     }
 }
