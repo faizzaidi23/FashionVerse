@@ -1,24 +1,28 @@
-package com.example.fashionverse.authentication
+package com.example.fashionverse.Navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.fashionverse.authentication.AuthState
+import com.example.fashionverse.authentication.AuthViewModel
+import com.example.fashionverse.authentication.AuthViewModelFactory
+import com.example.fashionverse.authentication.LoginScreen
+import com.example.fashionverse.authentication.RegisterScreen
 import com.example.fashionverse.screens.HomeScreen
+import com.example.fashionverse.screens.OnboardingScreen
 
 @Composable
 fun AuthNavigation(){
 
     val navController: NavHostController= rememberNavController()
 
-    val viewModel: AuthViewModel=viewModel(factory = AuthViewModelFactory())
+    val viewModel: AuthViewModel =viewModel(factory = AuthViewModelFactory())
 
     //observing authentication state to handle the navigation
     val authState by viewModel.authState.collectAsState()
@@ -28,7 +32,7 @@ fun AuthNavigation(){
         when(authState){
             is AuthState.Authenticated->{
                 //navigating to home and clearing the back stack so user can not go back to the login page
-                navController.navigate("home"){
+                navController.navigate("onboarding"){
                     popUpTo("login"){inclusive=true}
                     launchSingleTop=true
                 }
@@ -51,13 +55,20 @@ fun AuthNavigation(){
         startDestination = "login"
     ){
         composable("login"){
-            LoginScreen(viewModel = viewModel, onRegisterClick = {navController.navigate("register")})
+            LoginScreen(
+                viewModel = viewModel,
+                onRegisterClick = { navController.navigate("register") })
         }
         composable("register"){
-            RegisterScreen(viewModel=viewModel, onLoginClick = {navController.navigate("login")})
+            RegisterScreen(
+                viewModel = viewModel,
+                onLoginClick = { navController.navigate("login") })
+        }
+        composable("onboarding"){
+            OnboardingScreen(viewModel=viewModel, onBannerClick = {navController.navigate("home")})
         }
         composable("home"){
-            HomeScreen(viewModel=viewModel)
+            HomeScreen()
         }
     }
 }
