@@ -67,8 +67,17 @@ fun AuthNavigation(){
         composable("onboarding"){
             OnboardingScreen(viewModel=viewModel, onBannerClick = {navController.navigate("home")})
         }
-        composable("home"){
+        composable(BottomNavItem.Home.route){
             HomeScreen()
+        }
+        composable(BottomNavItem.Search.route){
+
+        }
+        composable(BottomNavItem.Cart.route){
+
+        }
+        composable(BottomNavItem.Profile.route){
+
         }
     }
 }

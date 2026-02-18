@@ -14,7 +14,7 @@ sealed class BottomNavItem(
     val icon: ImageVector
 ){
     object Home: BottomNavItem("home","Home",Icons.Default.Home)
-    object WishList: BottomNavItem("wishlist","Wishlist",Icons.Default.FavoriteBorder)
+    object Search: BottomNavItem("wishlist","Wishlist",Icons.Default.FavoriteBorder)
     object Cart: BottomNavItem("cart","Cart",Icons.Default.ShoppingCart)
     object Profile: BottomNavItem("profile","Profile",Icons.Default.Person)
 
