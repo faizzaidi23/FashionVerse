@@ -1,6 +1,5 @@
 package com.example.fashionverse.Sections
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,7 +24,7 @@ fun ProductSection(
     title: String,
     description: String,
     price: Int,
-    photos: List<String> // Changed back to List<String> to support multiple photos
+    photos: List<String>
 ){
     Card(
         modifier = Modifier.aspectRatio(0.5f), // Lower value = taller card
@@ -38,7 +36,7 @@ fun ProductSection(
         ){
             AsyncImage(
                 modifier=Modifier.fillMaxWidth().weight(1f),
-                model=photos.firstOrNull(), // Display first photo in the grid
+                model=photos.firstOrNull(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )

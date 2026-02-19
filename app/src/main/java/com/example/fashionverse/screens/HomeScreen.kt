@@ -2,28 +2,42 @@ package com.example.fashionverse.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.Sections.ProductSection
-import com.example.fashionverse.R
+import com.example.fashionverse.ViewModels.HomeViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
+import kotlin.text.get
 
 @Composable
-fun HomeScreen(navController: NavController){
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel=viewModel()
+){
+    val products by viewModel.products
+    val isLoading by viewModel.isLoading
+    val errorMessage by viewModel.errorMessage
+
     Scaffold(
         modifier=Modifier
             .fillMaxSize()
@@ -40,125 +54,176 @@ fun HomeScreen(navController: NavController){
 //          Text("Welcome to the home screen")
 //        }
 
-        LazyVerticalGrid(
-            modifier=Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
-            columns=GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-            state = rememberLazyGridState()
-        ){
-            item{
-                ProductSection(
-                title = "21WN reversible angora cardigan",
-                description = "Comfortable  child  wear brand",
-                price=120,
-                photos = listOf(R.drawable.prod1)
-            )
-            }
+//        LazyVerticalGrid(
+//            modifier=Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
+//            columns=GridCells.Fixed(2),
+//            horizontalArrangement = Arrangement.spacedBy(5.dp),
+//            verticalArrangement = Arrangement.spacedBy(5.dp),
+//            state = rememberLazyGridState()
+//        ){
+//            item{
+//                ProductSection(
+//                title = "21WN reversible angora cardigan",
+//                description = "Comfortable  child  wear brand",
+//                price=120,
+//                photos = listOf(R.drawable.prod1)
+//            )
+//            }
+//
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod2)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod3)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod4)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod1)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod2)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod3)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod4)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod1)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod2)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod3)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod4)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod2)
+//                )
+//            }
+//            item{
+//                ProductSection(
+//                    title = "21WN reversible angora cardigan",
+//                    description = "Comfortable  child  wear brand",
+//                    price=150,
+//                    photos = listOf(R.drawable.prod2)
+//                )
+//            }
+//
+//        }
 
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod2)
-                )
+        if(isLoading){
+            Box(
+                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ){
+                CircularProgressIndicator()
             }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod3)
-                )
+        }else if(errorMessage!=null){
+            Box(
+                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ){
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = "Error: $errorMessage")
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { viewModel.retry() }) {
+                        Text("Retry")
+                    }
+                }
+
             }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod4)
-                )
+        }else if(products.isEmpty()){
+            Box(modifier=Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ){
+                Text("No Products Available")
             }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod1)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod2)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod3)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod4)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod1)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod2)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod3)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod4)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod2)
-                )
-            }
-            item{
-                ProductSection(
-                    title = "21WN reversible angora cardigan",
-                    description = "Comfortable  child  wear brand",
-                    price=150,
-                    photos = listOf(R.drawable.prod2)
-                )
+        }else{
+            LazyVerticalGrid(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(internalPadding)
+                    .background(color = homeScreenHeader),
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+                state = rememberLazyGridState()
+            ) {
+                items(products.size) { index ->
+                    val product = products[index]
+                    ProductSection(
+                        title = product.title,
+                        description = product.description,
+                        price = product.price,
+                        photos = product.photos
+                    )
+                }
             }
 
         }

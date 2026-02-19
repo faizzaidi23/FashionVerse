@@ -10,42 +10,37 @@ class ProductRepository{
     private val productsCollection=fireStore.collection("products")
 
     //fetching all the products
-    suspend fun getAllProducts():Result<List<Product>>{
-        return try{
-            val snapshot=productsCollection.get().await()
-            val products= snapshot.documents.mapNotNull {
-                doc->
-                doc.toObject(Product::class.java)?.copy(id=doc.id)
-            }
-            Result.success(products)
-        }catch(e: Exception){
-            Result.failure(e)
+    suspend fun getAllProducts(): List<Product> {
+        val snapshot = productsCollection.get().await()
+        return snapshot.documents.mapNotNull { doc ->
+            doc.toObject(Product::class.java)?.copy(id = doc.id)
         }
     }
+/*
 
-    /*
-    adding a product for the seller dashboard later, not right now
-
-    suspend fun addProduct(product:Product):Result<String>{
-        return try{
-            val docRef=productsCollection.add(product).await()
-            Result.success(docRef.id)
-        }catch(e:Exception){
-            Result.failure(e)
-        }
+    // Add a product (for seller dashboard later)
+    suspend fun addProduct(product: Product): String {
+        val docRef = productsCollection.add(product).await()
+        return docRef.id
     }
-    */
 
-    /*
-    getting a product by id(for product detail screen later implemented)
-    suspend fun getProductById(productId:String):Result<Product?>{
-        return try{
-            val doc=productsCollection.document(productId).get().await()
-            val product=doc.toObject(Product::class.java)?.copy(id=doc.id)
-            Result.success(product)
-        }catch(e:Exception){
-            Result.failure(e)
-        }
+    // Get product by ID (for product detail screen later)
+    suspend fun getProductById(productId: String): Product? {
+        val doc = productsCollection.document(productId).get().await()
+        return doc.toObject(Product::class.java)?.copy(id = doc.id)
     }
-    */
+
+    // Update product
+    suspend fun updateProduct(productId: String, product: Product) {
+        productsCollection.document(productId)
+            .set(product)
+            .await()
+    }
+
+    // Delete product
+    suspend fun deleteProduct(productId: String) {
+        productsCollection.document(productId).delete().await()
+    }
+}
+*/
 }
