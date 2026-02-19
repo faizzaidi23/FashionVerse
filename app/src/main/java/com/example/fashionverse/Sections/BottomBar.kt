@@ -30,7 +30,7 @@ fun BottomBar(navController: NavController){
                         launchSingleTop=true
                     }
                 },
-                icon = {Icon(item.icon, contentDescription = item.title,tint=Color.White)},
+                icon = {Icon(item.icon, contentDescription = item.title)},
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.Black,
                     unselectedIconColor = Color.Black,

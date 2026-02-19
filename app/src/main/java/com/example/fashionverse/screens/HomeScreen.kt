@@ -1,7 +1,5 @@
 package com.example.fashionverse.screens
 
-import android.R.attr.left
-import android.R.attr.top
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,35 +14,149 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.Sections.ProductSection
+import com.example.fashionverse.R
 import com.example.fashionverse.ui.theme.homeScreenHeader
 
 @Composable
-fun HomeScreen(){
+fun HomeScreen(navController: NavController){
     Scaffold(
         modifier=Modifier
             .fillMaxSize()
-
             .padding(top=30.dp),
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = {}
+        bottomBar = { BottomBar(navController = navController) }
     ){
         internalPadding->
+        //        Column(
+//            modifier=Modifier.fillMaxSize().padding(internalPadding),
+//            horizontalAlignment =Alignment.CenterHorizontally,
+//            verticalArrangement = Arrangement.Center
+//        ){
+//          Text("Welcome to the home screen")
+//        }
+
         LazyVerticalGrid(
             modifier=Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
             columns=GridCells.Fixed(2),
             state = rememberLazyGridState()
         ){
-            // Sample products - replace with your actual data
-            items(10) { index ->
+            item{
                 ProductSection(
-                    title = "Product ${index + 1}",
-                    description = "This is a description for product ${index + 1}",
-                    price = (999 + index * 100),
-                    photos = listOf("https://via.placeholder.com/300") // Replace with actual URLs
+                title = "21WN reversible angora cardigan",
+                description = "Comfortable  child  wear brand",
+                price=120,
+                photos = listOf(R.drawable.prod1)
+            )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod2)
                 )
             }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod3)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod4)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod1)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod2)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod3)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod4)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod1)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod2)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod3)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod4)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod2)
+                )
+            }
+            item{
+                ProductSection(
+                    title = "21WN reversible angora cardigan",
+                    description = "Comfortable  child  wear brand",
+                    price=150,
+                    photos = listOf(R.drawable.prod2)
+                )
+            }
+
         }
 
     }

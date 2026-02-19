@@ -14,8 +14,11 @@ import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
 import com.example.fashionverse.authentication.LoginScreen
 import com.example.fashionverse.authentication.RegisterScreen
+import com.example.fashionverse.screens.CartScreen
 import com.example.fashionverse.screens.HomeScreen
 import com.example.fashionverse.screens.OnboardingScreen
+import com.example.fashionverse.screens.ProfileScreen
+import com.example.fashionverse.screens.SearchScreen
 
 @Composable
 fun AuthNavigation(){
@@ -68,16 +71,16 @@ fun AuthNavigation(){
             OnboardingScreen(viewModel=viewModel, onBannerClick = {navController.navigate("home")})
         }
         composable(BottomNavItem.Home.route){
-            HomeScreen()
+            HomeScreen(navController = navController)
         }
         composable(BottomNavItem.Search.route){
-
+            SearchScreen(navController = navController)
         }
         composable(BottomNavItem.Cart.route){
-
+            CartScreen(navController = navController)
         }
         composable(BottomNavItem.Profile.route){
-
+            ProfileScreen(navController = navController)
         }
     }
 }
