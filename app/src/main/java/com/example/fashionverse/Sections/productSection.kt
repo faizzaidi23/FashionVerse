@@ -13,10 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 
 @Composable
@@ -24,18 +26,19 @@ fun ProductSection(
     title: String,
     description: String,
     price: Int,
-    photos:List<Int>
+    photos: List<String> // Changed back to List<String> to support multiple photos
 ){
     Card(
         modifier = Modifier.aspectRatio(0.5f), // Lower value = taller card
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors= CardDefaults.cardColors(containerColor = homeScreenHeader)
     ){
         Column(
             modifier=Modifier.fillMaxSize()
         ){
             AsyncImage(
                 modifier=Modifier.fillMaxWidth().weight(1f),
-                model=photos.firstOrNull(),
+                model=photos.firstOrNull(), // Display first photo in the grid
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )

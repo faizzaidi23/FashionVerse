@@ -3,6 +3,7 @@ package com.example.fashionverse.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -42,6 +43,8 @@ fun HomeScreen(navController: NavController){
         LazyVerticalGrid(
             modifier=Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
             columns=GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
             state = rememberLazyGridState()
         ){
             item{
@@ -52,6 +55,7 @@ fun HomeScreen(navController: NavController){
                 photos = listOf(R.drawable.prod1)
             )
             }
+
             item{
                 ProductSection(
                     title = "21WN reversible angora cardigan",
