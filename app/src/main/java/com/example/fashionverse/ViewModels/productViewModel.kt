@@ -45,4 +45,8 @@ class HomeViewModel(
     fun retry(){
         fetchProducts()
     }
+
+    fun refresh(){
+        fetchProducts()
+    }
 }

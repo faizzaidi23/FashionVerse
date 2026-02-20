@@ -27,8 +27,13 @@ import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.Sections.ProductSection
 import com.example.fashionverse.ViewModels.HomeViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.graphics.Color
 import kotlin.text.get
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -179,10 +184,10 @@ fun HomeScreen(
 
         if(isLoading){
             Box(
-                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                modifier=Modifier.fillMaxSize().padding(internalPadding).background(color=homeScreenHeader),
                 contentAlignment = Alignment.Center
             ){
-                CircularProgressIndicator()
+                CircularProgressIndicator(color=Color.Black)
             }
         }else if(errorMessage!=null){
             Box(
@@ -205,24 +210,31 @@ fun HomeScreen(
                 Text("No Products Available")
             }
         }else{
-            LazyVerticalGrid(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(internalPadding)
-                    .background(color = homeScreenHeader),
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-                state = rememberLazyGridState()
+            val pullToRefreshState=rememberPullToRefreshState()
+            PullToRefreshBox(
+                isRefreshing = isLoading,
+                onRefresh = {viewModel.refresh()},
+                state=pullToRefreshState,
+                modifier=Modifier.fillMaxSize().padding(internalPadding)
             ) {
-                items(products.size) { index ->
-                    val product = products[index]
-                    ProductSection(
-                        title = product.title,
-                        description = product.description,
-                        price = product.price,
-                        photos = product.photos
-                    )
+                LazyVerticalGrid(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(color = homeScreenHeader),
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    state = rememberLazyGridState()
+                ) {
+                    items(products.size) { index ->
+                        val product = products[index]
+                        ProductSection(
+                            title = product.title,
+                            description = product.description,
+                            price = product.price,
+                            photos = product.photos
+                        )
+                    }
                 }
             }
 
