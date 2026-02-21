@@ -41,12 +41,12 @@ class HomeViewModel(
             }
         }
     }
-
     fun retry(){
         fetchProducts()
     }
-
     fun refresh(){
         fetchProducts()
     }
+
+    //To fetch a single product
 }

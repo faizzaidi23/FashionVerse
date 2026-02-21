@@ -16,7 +16,13 @@ class ProductRepository{
             doc.toObject(Product::class.java)?.copy(id = doc.id)
         }
     }
-/*
+
+suspend fun getProductById(productId: String):Product?{
+    val doc=productsCollection.document(productId).get().await()
+    return doc.toObject(Product::class.java)?.copy(id=doc.id)
+}
+
+    /*
 
     // Add a product (for seller dashboard later)
     suspend fun addProduct(product: Product): String {
@@ -29,6 +35,7 @@ class ProductRepository{
         val doc = productsCollection.document(productId).get().await()
         return doc.toObject(Product::class.java)?.copy(id = doc.id)
     }
+
 
     // Update product
     suspend fun updateProduct(productId: String, product: Product) {
