@@ -14,12 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
@@ -31,24 +29,9 @@ import com.example.fashionverse.ui.theme.homeScreenHeader
 fun ProductDetailScreen(
     navController: NavController,
     productId: String,
-    viewModel: ProductDetailViewModel= viewModel()
-){
-
-    /*
-    loadProduct just triggers the fetching it does not give us the data directly
-    the data comes back asynchronously it itake time to fetch from the firebase so
-    loadProduct(productId) starts the fetching
-    viewModel.product, viewModel.isLoading and viewModel.errorMessage are the states that get updated while and after the fetching happens
-
-    if we do not use them then we would not have any way to know
-    is the data still loading
-    did something go wrong
-    what is the actual product data
-
-    so loadProduct starts the work and those 3 state variables track the result of that work
-    */
-
-    LaunchedEffect(productId){
+    viewModel: ProductDetailViewModel = viewModel()
+) {
+    LaunchedEffect(productId) {
         viewModel.loadProduct(productId = productId)
     }
 
@@ -57,32 +40,43 @@ fun ProductDetailScreen(
     val errorMessage by viewModel.errorMessage
 
     Scaffold(
-        modifier=Modifier.fillMaxSize().padding(top=30.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 30.dp),
         containerColor = homeScreenHeader,
-        topBar = {HomeScreenHeaderSection()},
-        bottomBar={ BottomBar(navController = navController) }
-    ){
-        internalPadding->
+        topBar = { HomeScreenHeaderSection() },
+        bottomBar = { BottomBar(navController = navController) }
+    ) { internalPadding ->
 
-        if(isLoading){
-            Box(modifier=Modifier.fillMaxSize().padding(internalPadding).background(color=homeScreenHeader),
-                contentAlignment = Alignment.Center){
-                CircularProgressIndicator(color=Color.Black)
+        if (isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.Black)
             }
-        }else if(errorMessage!=null){
+        } else if (errorMessage != null) {
             Column(
-                modifier=Modifier.fillMaxSize().padding(internalPadding).background(color=homeScreenHeader),
+                modifier = Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
-            ){
-                    Text("Error:${errorMessage}")
+            ) {
+                Text("Error: $errorMessage")
             }
-        }else{
-            val pagerState= rememberPagerState(pageCount = {product!!.photos.size})
-            LazyColumn(
-                modifier=Modifier.fillMaxSize().padding(internalPadding)
-            ){
-                item{Text("welcome to the product detail screen")}
+        } else {
+            val currentProduct = product
+            if (currentProduct == null) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Product not found")
+                }
+            } else {
+                val pagerState = rememberPagerState(pageCount = { currentProduct.photos.size })
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(internalPadding)
+                ) {
+                    item { Text("welcome to the product detail screen") }
+                }
             }
         }
     }
