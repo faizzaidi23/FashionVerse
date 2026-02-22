@@ -5,6 +5,10 @@ data class Product(
     val title: String="",
     val description: String="",
     val price: Int=0,
-    val photos:List<String> = emptyList()
-    //val gender: String
+    val photos:List<String> = emptyList(),
+    val sizes:List<String> = emptyList(),
+    val colors:List<String> = emptyList(),
+    val brand: String="",
+    val category: List<String> = emptyList(),
+    val inStock:Boolean=true
 )

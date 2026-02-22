@@ -70,7 +70,7 @@ fun ProductDetailScreen(
             ) {
                 Text("Error: $errorMessage")
             }
-        } else {
+        } else{
             val currentProduct = product
             if (currentProduct == null) {
                 Box(
