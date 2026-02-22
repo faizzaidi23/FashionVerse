@@ -24,12 +24,14 @@ fun ProductSection(
     title: String,
     description: String,
     price: Int,
-    photos: List<String>
+    photos: List<String>,
+    onProductClick:()-> Unit
 ){
     Card(
         modifier = Modifier.aspectRatio(0.5f), // Lower value = taller card
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors= CardDefaults.cardColors(containerColor = homeScreenHeader)
+        colors= CardDefaults.cardColors(containerColor = homeScreenHeader),
+        onClick = onProductClick
     ){
         Column(
             modifier=Modifier.fillMaxSize()

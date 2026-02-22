@@ -12,7 +12,6 @@ class ProductDetailViewModel(
     private val repository: ProductRepository= ProductRepository()
 ):ViewModel(){
 
-
     private val _product= mutableStateOf<Product?>(null)
     val product: State<Product?> = _product
 

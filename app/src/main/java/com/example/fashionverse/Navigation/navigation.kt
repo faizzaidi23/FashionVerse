@@ -6,9 +6,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.fashionverse.authentication.AuthState
 import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
@@ -17,6 +19,7 @@ import com.example.fashionverse.authentication.RegisterScreen
 import com.example.fashionverse.screens.CartScreen
 import com.example.fashionverse.screens.HomeScreen
 import com.example.fashionverse.screens.OnboardingScreen
+import com.example.fashionverse.screens.ProductDetailScreen
 import com.example.fashionverse.screens.ProfileScreen
 import com.example.fashionverse.screens.SearchScreen
 
@@ -71,7 +74,10 @@ fun AuthNavigation(){
             OnboardingScreen(viewModel=viewModel, onBannerClick = {navController.navigate("home")})
         }
         composable(BottomNavItem.Home.route){
-            HomeScreen(navController = navController)
+            HomeScreen(
+                navController = navController,
+                onProductClick = {productId->navController.navigate("productDetail/$productId")}
+            )
         }
         composable(BottomNavItem.Search.route){
             SearchScreen(navController = navController)
@@ -81,6 +87,13 @@ fun AuthNavigation(){
         }
         composable(BottomNavItem.Profile.route){
             ProfileScreen(navController = navController)
+        }
+        composable(
+            route="productDetail/{productId}",
+            arguments = listOf(navArgument("productId"){type=NavType.StringType})
+        ) { backStackEntry->
+            val productId=backStackEntry.arguments?.getString("productId")?:""
+            ProductDetailScreen(navController = navController,productId=productId)
         }
     }
 }

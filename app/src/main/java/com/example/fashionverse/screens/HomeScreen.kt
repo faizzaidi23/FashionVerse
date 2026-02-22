@@ -37,7 +37,8 @@ import kotlin.text.get
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: HomeViewModel=viewModel()
+    viewModel: HomeViewModel=viewModel(),
+    onProductClick:(String)-> Unit
 ){
     val products by viewModel.products
     val isLoading by viewModel.isLoading
@@ -232,7 +233,8 @@ fun HomeScreen(
                             title = product.title,
                             description = product.description,
                             price = product.price,
-                            photos = product.photos
+                            photos = product.photos,
+                            onProductClick = {onProductClick(product.id)}
                         )
                     }
                 }
