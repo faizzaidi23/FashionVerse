@@ -10,5 +10,8 @@ data class Product(
     val colors:List<String> = emptyList(),
     val brand: String="",
     val category: List<String> = emptyList(),
-    val inStock:Boolean=true
+    val inStock:Boolean=true,
+    val dimensions:String?=null,
+    val material:String?=null,
+    val careInstructions:List<String>?=null
 )
