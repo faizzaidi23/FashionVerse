@@ -27,40 +27,44 @@ import com.example.fashionverse.data.Product
 fun ProductSizeSelectorSection(
     product: Product,
     selectedSize: String,
-    onSizeSelected:(String)-> Unit
-){
+    onSizeSelected: (String) -> Unit
+) {
     Column(
-        modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp)
-    ){
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+    ) {
         Row(
-            modifier=Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
-        ){
-            Text("SELECT SIZE", fontSize=14.sp,color=Color(0XFF666666), letterSpacing = 0.5.sp)
+        ) {
+            Text("SELECT SIZE", fontSize = 14.sp, color = Color(0xFF666666), letterSpacing = 0.5.sp)
+            Text("Size Guide", fontSize = 12.sp, color = Color.Gray)
+        }
 
-            Spacer(modifier=Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)){
-                product.sizes.forEach{
-                    size->
-                    Box(
-                        modifier=Modifier.size(56.dp)
-                            .clip(CircleShape)
-                            .background(if(selectedSize==size)Color.Black else Color.White)
-                            .border(
-                                width=1.dp,
-                                color=if(selectedSize==size)Color.Black else Color(0xFFCCCCCC),
-                                shape=CircleShape
-                            )
-                            .clickable{onSizeSelected(size)},
-                        contentAlignment = Alignment.Center
-                    ){
-                        Text(
-                            text = size,
-                            color = if (selectedSize == size) Color.White else Color.Black,
-                            fontSize = 14.sp
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            product.sizes.forEach { size ->
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(if (selectedSize == size) Color.Black else Color.White)
+                        .border(
+                            width = 1.dp,
+                            color = if (selectedSize == size) Color.Black else Color(0xFFCCCCCC),
+                            shape = CircleShape
                         )
-                    }
+                        .clickable { onSizeSelected(size) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = size,
+                        color = if (selectedSize == size) Color.White else Color.Black,
+                        fontSize = 14.sp
+                    )
                 }
             }
         }
