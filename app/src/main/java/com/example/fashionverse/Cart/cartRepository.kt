@@ -20,6 +20,16 @@ class cartRepository{
             .await()
     }
 
+    suspend fun removeFromCart(cartItem: CartItem){
+        val userId=auth.currentUser?.uid?:return
+        firestore.collection("users")
+            .document(userId)
+            .collection("cart")
+            .document(cartItem.id)
+            .delete()
+            .await()
+    }
+
     suspend fun getProducts():List<CartItem>{
 
         val userId=auth.currentUser?.uid?:return emptyList()
@@ -35,6 +45,7 @@ class cartRepository{
 
         for(doc in snapShot.documents){
             val item=CartItem(
+                id=doc.id,
                 productId = doc.getString("productId")?:"",
                 title=doc.getString("title")?:"",
                 price=(doc.getLong("price")?:0).toInt(),
@@ -47,6 +58,13 @@ class cartRepository{
             cartItemList.add(item)
         }
         return cartItemList
+    }
+
+
+    suspend fun updateQuantity(cartItem: CartItem,newQuantity: Int){
+        val userId=auth.currentUser?.uid?:return
+
+
     }
 
 }
