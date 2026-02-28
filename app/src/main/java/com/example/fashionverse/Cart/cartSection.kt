@@ -2,6 +2,7 @@ package com.example.fashionverse.Cart
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,10 +26,11 @@ fun CartSection(
     cartItem: CartItem,
     onRemove: (CartItem) -> Unit,
     onIncrease: (CartItem) -> Unit,
-    onDecrease: (CartItem) -> Unit
+    onDecrease: (CartItem) -> Unit,
+    onCardClick:(String)-> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable{onCardClick(cartItem.productId)},
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

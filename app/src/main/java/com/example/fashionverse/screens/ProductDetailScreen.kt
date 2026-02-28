@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.fashionverse.Cart.CartItem
+import com.example.fashionverse.Cart.cartViewModel
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ViewModels.ProductDetailViewModel
@@ -39,7 +41,8 @@ import com.example.fashionverse.ui.theme.homeScreenHeader
 fun ProductDetailScreen(
     navController: NavController,
     productId: String,
-    viewModel: ProductDetailViewModel = viewModel()
+    viewModel: ProductDetailViewModel = viewModel(),
+    cartViewModel: cartViewModel=viewModel()
 ) {
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId = productId)
@@ -142,7 +145,20 @@ fun ProductDetailScreen(
                             product = currentProduct,
                             selectedSize = selectedSize,
                             selectedColor = selectedColor,
-                            onAddToCart = { /* TODO: handle add to cart */ }
+                            onAddToCart = {
+                                cartViewModel.addToCart(
+                                    CartItem(
+                                        productId=currentProduct.id,
+                                        title=currentProduct.title,
+                                        price=currentProduct.price,
+                                        photo=currentProduct.photos.firstOrNull()?:"",
+                                        brand=currentProduct.brand,
+                                        selectedSize=selectedSize,
+                                        selectedColor = selectedColor,
+                                        quantity = 1
+                                    )
+                                )
+                            }
                         )
                     }
                 }
