@@ -63,8 +63,12 @@ class cartRepository{
 
     suspend fun updateQuantity(cartItem: CartItem,newQuantity: Int){
         val userId=auth.currentUser?.uid?:return
-
-
+        firestore.collection("users")
+            .document(userId)
+            .collection("cart")
+            .document(cartItem.id)
+            .update("quantity",newQuantity)
+            .await()
     }
 
 }

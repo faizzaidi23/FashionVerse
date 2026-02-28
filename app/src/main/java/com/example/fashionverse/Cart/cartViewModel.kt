@@ -16,8 +16,14 @@ class cartViewModel(
         private set
 
     var isLoading by mutableStateOf<Boolean>(false)
+        private set
 
     var errorMessage by mutableStateOf<String?>(null)
+        private set
+
+    //var newQuantity by mutableStateOf<Int>(0)
+
+
 
     init{
         fetchProducts()
@@ -57,4 +63,34 @@ class cartViewModel(
             }
         }
     }
+    fun updateQuantity(cartItem: CartItem,newQuantity: Int){
+        viewModelScope.launch{
+            try{
+                repository.updateQuantity(cartItem = cartItem, newQuantity =newQuantity)
+                fetchProducts()
+            }catch(e:Exception){
+                errorMessage="Failed to update the quantity"
+            }
+        }
+    }
+    //we will not be using these two below functions since they will not react to the composition directly
+//    fun totalPrice(): Int{
+//        var sum=0
+//        for(cartItem in cartItems){
+//            sum+=cartItem.price*cartItem.quantity
+//        }
+//
+//        return sum
+//    }
+//    fun totalQuantity(): Int{
+//        var quantity=0
+//        for(cartItem in cartItems){
+//            quantity+=cartItem.quantity
+//        }
+//
+//        return quantity
+//    }
+
+    val totalPrice:Int get()=cartItems.sumOf{it.price*it.quantity}
+    val totalQuantity:Int get()=cartItems.sumOf { it.quantity }
 }
