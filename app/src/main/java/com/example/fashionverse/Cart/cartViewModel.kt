@@ -23,8 +23,6 @@ class cartViewModel(
 
     //var newQuantity by mutableStateOf<Int>(0)
 
-
-
     init{
         fetchProducts()
     }
