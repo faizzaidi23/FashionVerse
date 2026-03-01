@@ -40,7 +40,7 @@ import com.example.fashionverse.ui.theme.productFont
 @Composable
 fun CartScreen(
     navController: NavController,
-    viewModel: cartViewModel//=ViewModel()
+    viewModel: cartViewModel=viewModel()
 ){
     Scaffold(
         modifier=Modifier.fillMaxSize().padding(top=30.dp),

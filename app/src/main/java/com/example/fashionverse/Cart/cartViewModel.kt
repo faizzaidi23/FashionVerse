@@ -23,6 +23,11 @@ class cartViewModel(
 
     //var newQuantity by mutableStateOf<Int>(0)
 
+    //adding a success message state in cartViewModel
+
+    var successMessage by mutableStateOf<String?>(null)
+        private set
+
     init{
         fetchProducts()
     }
@@ -32,6 +37,7 @@ class cartViewModel(
             try{
                 repository.addToCart(cartItem)
                 fetchProducts()
+                successMessage="Added to cart successfully"
             }catch(e: Exception){
                 errorMessage="Item not added.Try again"
             }
@@ -91,4 +97,10 @@ class cartViewModel(
 
     val totalPrice:Int get()=cartItems.sumOf{it.price*it.quantity}
     val totalQuantity:Int get()=cartItems.sumOf { it.quantity }
+
+
+    fun clearMessage(){
+        successMessage=null
+        errorMessage=null
+    }
 }

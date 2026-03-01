@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,7 @@ import com.example.fashionverse.productDetailScreenSections.ProductImageCarousel
 import com.example.fashionverse.productDetailScreenSections.ProductInfoSection
 import com.example.fashionverse.productDetailScreenSections.ProductSizeSelectorSection
 import com.example.fashionverse.ui.theme.homeScreenHeader
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProductDetailScreen(
@@ -55,13 +59,45 @@ fun ProductDetailScreen(
     var selectedSize by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf("") }
 
+//    /*
+//    for popUp message i.e snackBar
+//    */
+    val snackbarHostState=remember{ SnackbarHostState() }
+    val scope= rememberCoroutineScope()
+
+    /*
+    since showSnackbar expects string to be  put inside it we cannot pass String? that's why we are using let here
+
+    */
+
+    LaunchedEffect(cartViewModel.successMessage){
+        cartViewModel.successMessage?.let{
+
+            /*
+            This block will run only if the successMessage is NOT null
+            it = the actual non null string value
+            */
+
+            snackbarHostState.showSnackbar(it)
+            cartViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(cartViewModel.errorMessage){
+        cartViewModel.errorMessage?.let{
+            snackbarHostState.showSnackbar(it)
+            cartViewModel.clearMessage()
+        }
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) }
+        bottomBar = { BottomBar(navController = navController) },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { internalPadding ->
 
         when {
@@ -158,6 +194,7 @@ fun ProductDetailScreen(
                                         quantity = 1
                                     )
                                 )
+
                             }
                         )
                     }

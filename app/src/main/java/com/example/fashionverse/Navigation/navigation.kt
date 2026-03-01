@@ -83,7 +83,10 @@ fun AuthNavigation(){
             SearchScreen(navController = navController)
         }
         composable(BottomNavItem.Cart.route){
-            CartScreen(navController = navController)
+            CartScreen(
+                navController = navController
+
+            )
         }
         composable(BottomNavItem.Profile.route){
             ProfileScreen(navController = navController)
