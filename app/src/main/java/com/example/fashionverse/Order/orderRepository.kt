@@ -5,12 +5,30 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
 class orderRepository{
+
+    /*
+    To get the instance of the Firebase and Authentication
+    */
     private val firestore= FirebaseFirestore.getInstance()
     private val auth=FirebaseAuth.getInstance()
 
     suspend fun placeOrder(order: Order){
         val userId=auth.currentUser?.uid?:return
 
+
+        /*
+        FireStore can automatically serialize a simple data class like CartItem because all its
+        fields are primitive types--String,Int,Boolean
+
+        FireStore sees CartItem and converts it to a map internally by itself
+
+        But in placeOrder we can't directly pass order because
+
+        val items:List<OrderItem>
+
+        FireStore cannot automatically serialize a list of custom data classes. It does not know how to convert
+        List<OrderItem> into FireStore format by itself
+        */
         val orderMap=hashMapOf(
             "userId" to order.userId,
             "items" to order.items.map{item->
@@ -38,8 +56,21 @@ class orderRepository{
 
 
     suspend fun getOrders():List<Order>{
+        //If no user is logged in we return an emptyList
+        /*
+        If currentUser is not null then access the uid
+        if currentUser is null the return null immediately
+
+        val currentUser=auth.currentUser
+        if(currentUser==null){
+            return emptyList()
+        }
+
+        val userId=currentUser.uid
+        */
         val userId=auth.currentUser?.uid?: return emptyList()
 
+        //fetch all the order documents
         val snapShot=firestore.collection("users")
             .document(userId)
             .collection("orders")
