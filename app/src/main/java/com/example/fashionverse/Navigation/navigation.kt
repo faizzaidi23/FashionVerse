@@ -85,7 +85,6 @@ fun AuthNavigation(){
         composable(BottomNavItem.Cart.route){
             CartScreen(
                 navController = navController
-
             )
         }
         composable(BottomNavItem.Profile.route){
