@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Cart.CartItem
 import com.example.fashionverse.Cart.cartViewModel
+import com.example.fashionverse.Cart.cartViewModelFactory
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ViewModels.ProductDetailViewModel
@@ -39,14 +39,13 @@ import com.example.fashionverse.productDetailScreenSections.ProductImageCarousel
 import com.example.fashionverse.productDetailScreenSections.ProductInfoSection
 import com.example.fashionverse.productDetailScreenSections.ProductSizeSelectorSection
 import com.example.fashionverse.ui.theme.homeScreenHeader
-import kotlinx.coroutines.launch
 
 @Composable
 fun ProductDetailScreen(
     navController: NavController,
     productId: String,
     viewModel: ProductDetailViewModel = viewModel(),
-    cartViewModel: cartViewModel=viewModel()
+    cartViewModel: cartViewModel = viewModel(factory = cartViewModelFactory())
 ) {
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId = productId)
@@ -59,11 +58,7 @@ fun ProductDetailScreen(
     var selectedSize by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf("") }
 
-//    /*
-//    for popUp message i.e snackBar
-//    */
-    val snackbarHostState=remember{ SnackbarHostState() }
-    val scope= rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     /*
     since showSnackbar expects string to be  put inside it we cannot pass String? that's why we are using let here

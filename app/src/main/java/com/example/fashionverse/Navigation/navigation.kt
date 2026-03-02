@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fashionverse.Order.OrderScreen
 import com.example.fashionverse.authentication.AuthState
 import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
@@ -96,6 +97,12 @@ fun AuthNavigation(){
         ) { backStackEntry->
             val productId=backStackEntry.arguments?.getString("productId")?:""
             ProductDetailScreen(navController = navController,productId=productId)
+        }
+
+        composable(
+            route="orderScreen"
+        ) {
+            OrderScreen(navController = navController)
         }
     }
 }

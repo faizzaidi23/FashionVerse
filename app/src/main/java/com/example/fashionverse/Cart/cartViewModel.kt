@@ -48,7 +48,13 @@ class cartViewModel(
         viewModelScope.launch{
             try{
                 repository.removeFromCart(cartItem = cartItem)
-                fetchProducts()
+                val newList=mutableListOf<CartItem>()
+                for(item in cartItems){
+                    if(item.id!=cartItem.id){
+                        newList.add(item)
+                    }
+                }
+                cartItems=newList
             }catch(e: Exception){
                 errorMessage="Could not remove the item. Try again"
             }
@@ -71,7 +77,16 @@ class cartViewModel(
         viewModelScope.launch{
             try{
                 repository.updateQuantity(cartItem = cartItem, newQuantity =newQuantity)
-                fetchProducts()
+                val newList=mutableListOf<CartItem>()
+                for(item in cartItems){
+                    if(item.id==cartItem.id){
+                        val updatedItem=item.copy(quantity = newQuantity)
+                        newList.add(updatedItem)
+                    }else{
+                        newList.add(item)
+                    }
+                }
+                cartItems=newList
             }catch(e:Exception){
                 errorMessage="Failed to update the quantity"
             }
