@@ -18,6 +18,7 @@ import com.example.fashionverse.authentication.AuthViewModelFactory
 import com.example.fashionverse.authentication.LoginScreen
 import com.example.fashionverse.authentication.RegisterScreen
 import com.example.fashionverse.screens.CartScreen
+import com.example.fashionverse.screens.FirstScreen
 import com.example.fashionverse.screens.HomeScreen
 import com.example.fashionverse.screens.OnboardingScreen
 import com.example.fashionverse.screens.ProductDetailScreen
@@ -37,34 +38,41 @@ fun AuthNavigation(){
     //navigating to home when authenticated
     LaunchedEffect(authState){
         when(authState){
+            is AuthState.Loading -> {
+                // Stay on loading screen, do nothing
+            }
             is AuthState.Authenticated->{
-                //navigating to home and clearing the back stack so user can not go back to the login page
                 navController.navigate("onboarding"){
-                    popUpTo("login"){inclusive=true}
+                    popUpTo("loading"){inclusive=true}
                     launchSingleTop=true
                 }
             }
             is AuthState.Unauthenticated -> {
-                // Making sure we are on the login screen when unauthenticated
-                if(navController.currentDestination?.route == "home"){  // FIXED: Added ? before .route
-                    navController.navigate("login"){
-                        popUpTo(0){ inclusive = true }
-                    }
+                navController.navigate("login"){
+                    popUpTo("loading"){inclusive=true}
+                    launchSingleTop=true
                 }
             }
-            else -> { }
-
+            is AuthState.Error -> {
+                navController.navigate("login"){
+                    popUpTo("loading"){inclusive=true}
+                    launchSingleTop=true
+                }
+            }
         }
     }
 
     NavHost(
         navController = navController,
-        startDestination = "login"
+        startDestination = "loading"
     ){
         composable("login"){
             LoginScreen(
                 viewModel = viewModel,
                 onRegisterClick = { navController.navigate("register") })
+        }
+        composable("loading"){
+            FirstScreen()
         }
         composable("register"){
             RegisterScreen(
