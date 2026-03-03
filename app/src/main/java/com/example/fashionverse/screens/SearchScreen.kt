@@ -1,28 +1,87 @@
 package com.example.fashionverse.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.search.SearchViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
+import com.example.fashionverse.ui.theme.productFont
 
 @Composable
-fun SearchScreen(navController: NavController){
+fun SearchScreen(
+    navController: NavController,
+    viewModel: SearchViewModel=viewModel()
+){
+
+    //reading the states from the viewModel
+    //same pattern as the HomeScreen- by keyword delegates the State<T> to a simple variable
+    val searchQuery by viewModel.searchQuery
+    val filteredProducts by viewModel.filteredProducts
+    val isLoading by viewModel.isLoading
+    val errorMessage by viewModel.errorMessage
+
     Scaffold(
         modifier=Modifier.fillMaxSize().padding(top=30.dp),
         containerColor = homeScreenHeader,
-        topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) }
-    ) {internalPadding->
-        LazyColumn(
-            modifier=Modifier.padding(internalPadding)
-        ) {  }
+        topBar = {HomeScreenHeaderSection()},
+        bottomBar = {BottomBar(navController = navController)}
+    ) {
+        internalPadding->
+        if(isLoading){
+            Box(
+                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ){
+                CircularProgressIndicator(
+                    color= productFont
+                )
+            }
+        }
+
+        else if(errorMessage!=null){
+            Box(
+                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ){
+              Text(
+                  text=errorMessage?:"Something went wrong",
+                  color=productFont
+              )
+            }
+        }
+
+        else{
+            LazyVerticalGrid(
+                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                columns = GridCells.Fixed(2),
+                state= rememberLazyGridState(),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                contentPadding = PaddingValues(8.dp)
+            ) {
+                item(span = {GridItemSp})
+            }
+        }
     }
 }
