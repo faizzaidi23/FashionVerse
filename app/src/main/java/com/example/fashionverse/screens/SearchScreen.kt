@@ -5,12 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.Sections.ProductSection
 import com.example.fashionverse.search.SearchViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
@@ -80,7 +88,57 @@ fun SearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                 contentPadding = PaddingValues(8.dp)
             ) {
-                item(span = {GridItemSp})
+                item(span = {GridItemSpan(2)}){
+                    OutlinedTextField(
+                        value=searchQuery,
+                        onValueChange = {newText->
+                            viewModel.onSearchQueryChange(newText)
+                        },
+                        modifier=Modifier.fillMaxWidth().padding(bottom=8.dp),
+                        placeholder = {
+                            Text(
+                                text="Search by name or brand..",
+                                color=productFont.copy(alpha = 0.5f)
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search",
+                                tint=productFont
+                            )
+                    },
+                        singleLine = true // This line prevents the textField from expanding tomultiple lines without this if the user types a long text  the bar keeps growing taller
+                    )
+                }
+
+
+                if(filteredProducts.isEmpty()){
+                    item(span={GridItemSpan(2)}){
+                        Box(
+                            modifier=Modifier.fillMaxWidth().padding(40.dp),
+                            contentAlignment = Alignment.Center
+                        ){
+                            Text(
+                                text="No products found",
+                                color=productFont
+                            )
+                        }
+                    }
+                }
+
+                items(filteredProducts){
+                    product->
+                    ProductSection(
+                        title=product.title,
+                        description = product.description,
+                        price = product.price,
+                        photos = product.photos,
+                        onProductClick = {
+                            navController.navigate("productDetail/${product.id}")
+                        }
+                    )
+                }
             }
         }
     }
