@@ -26,32 +26,33 @@ import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.Sections.ProductSection
 import com.example.fashionverse.ViewModels.HomeViewModel
+import com.example.fashionverse.WishList.WishListItem
+import com.example.fashionverse.WishList.WishListViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.ui.graphics.Color
-import kotlin.text.get
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: HomeViewModel=viewModel(),
-    onProductClick:(String)-> Unit
-){
+    viewModel: HomeViewModel = viewModel(),
+    wishListViewModel: WishListViewModel = viewModel(),
+    onProductClick: (String) -> Unit
+) {
     val products by viewModel.products
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
 
     Scaffold(
-        modifier=Modifier
+        modifier = Modifier
             .fillMaxSize()
-            .padding(top=30.dp),
+            .padding(top = 30.dp),
         topBar = { HomeScreenHeaderSection() },
         bottomBar = { BottomBar(navController = navController) }
-    ){
-        internalPadding->
+    ) { internalPadding ->
         //        Column(
 //            modifier=Modifier.fillMaxSize().padding(internalPadding),
 //            horizontalAlignment =Alignment.CenterHorizontally,
@@ -183,18 +184,18 @@ fun HomeScreen(
 //
 //        }
 
-        if(isLoading){
+        if (isLoading) {
             Box(
-                modifier=Modifier.fillMaxSize().padding(internalPadding).background(color=homeScreenHeader),
+                modifier = Modifier.fillMaxSize().padding(internalPadding).background(color = homeScreenHeader),
                 contentAlignment = Alignment.Center
-            ){
-                CircularProgressIndicator(color=Color.Black)
+            ) {
+                CircularProgressIndicator(color = Color.Black)
             }
-        }else if(errorMessage!=null){
+        } else if (errorMessage != null) {
             Box(
-                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                modifier = Modifier.fillMaxSize().padding(internalPadding),
                 contentAlignment = Alignment.Center
-            ){
+            ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(text = "Error: $errorMessage")
                     Spacer(modifier = Modifier.height(16.dp))
@@ -204,19 +205,20 @@ fun HomeScreen(
                 }
 
             }
-        }else if(products.isEmpty()){
-            Box(modifier=Modifier.fillMaxSize().padding(internalPadding),
+        } else if (products.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(internalPadding),
                 contentAlignment = Alignment.Center
-            ){
+            ) {
                 Text("No Products Available")
             }
-        }else{
-            val pullToRefreshState=rememberPullToRefreshState()
+        } else {
+            val pullToRefreshState = rememberPullToRefreshState()
             PullToRefreshBox(
                 isRefreshing = isLoading,
-                onRefresh = {viewModel.refresh()},
-                state=pullToRefreshState,
-                modifier=Modifier.fillMaxSize().padding(internalPadding)
+                onRefresh = { viewModel.refresh() },
+                state = pullToRefreshState,
+                modifier = Modifier.fillMaxSize().padding(internalPadding)
             ) {
                 LazyVerticalGrid(
                     modifier = Modifier
@@ -231,10 +233,20 @@ fun HomeScreen(
                         val product = products[index]
                         ProductSection(
                             title = product.title,
-                            description = product.description,
                             price = product.price,
                             photos = product.photos,
-                            onProductClick = {onProductClick(product.id)}
+                            onProductClick = { onProductClick(product.id) },
+                            onAddToWishList = {
+                                wishListViewModel.addToWishList(
+                                    WishListItem(
+                                        productId = product.id,
+                                        title = product.title,
+                                        price = product.price,
+                                        photo = product.photos.firstOrNull() ?: "",
+                                        brand = product.brand
+                                    )
+                                )
+                            }
                         )
                     }
                 }
