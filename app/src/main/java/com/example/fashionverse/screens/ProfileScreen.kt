@@ -279,7 +279,7 @@ fun ProfileScreen(
                                 ProfileActionRow(
                                     icon = Icons.Default.FavoriteBorder,
                                     label = "Wishlist",
-                                    onClick = { /* coming soon */ }
+                                    onClick = { navController.navigate("wishList") }
                                 )
                             }
                         }

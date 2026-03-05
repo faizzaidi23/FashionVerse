@@ -24,6 +24,7 @@ import com.example.fashionverse.screens.OnboardingScreen
 import com.example.fashionverse.screens.ProductDetailScreen
 import com.example.fashionverse.screens.ProfileScreen
 import com.example.fashionverse.screens.SearchScreen
+import com.example.fashionverse.screens.WishListScreen
 
 @Composable
 fun AuthNavigation(){
@@ -111,6 +112,9 @@ fun AuthNavigation(){
             route="orderScreen"
         ) {
             OrderScreen(navController = navController)
+        }
+        composable("wishList") {
+            WishListScreen(navController = navController)
         }
     }
 }

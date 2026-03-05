@@ -29,6 +29,8 @@ import androidx.navigation.NavController
 import com.example.fashionverse.Cart.CartItem
 import com.example.fashionverse.Cart.cartViewModel
 import com.example.fashionverse.Cart.cartViewModelFactory
+import com.example.fashionverse.WishList.WishListItem
+import com.example.fashionverse.WishList.WishListViewModel
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ViewModels.ProductDetailViewModel
@@ -45,7 +47,8 @@ fun ProductDetailScreen(
     navController: NavController,
     productId: String,
     viewModel: ProductDetailViewModel = viewModel(),
-    cartViewModel: cartViewModel = viewModel(factory = cartViewModelFactory())
+    cartViewModel: cartViewModel = viewModel(factory = cartViewModelFactory()),
+    wishListViewModel: WishListViewModel = viewModel()
 ) {
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId = productId)
@@ -82,6 +85,21 @@ fun ProductDetailScreen(
         cartViewModel.errorMessage?.let{
             snackbarHostState.showSnackbar(it)
             cartViewModel.clearMessage()
+        }
+    }
+
+    // wishlist snackbar messages — same pattern as cart
+    LaunchedEffect(wishListViewModel.successMessage) {
+        wishListViewModel.successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            wishListViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(wishListViewModel.errorMessage) {
+        wishListViewModel.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            wishListViewModel.clearMessage()
         }
     }
 
@@ -189,7 +207,17 @@ fun ProductDetailScreen(
                                         quantity = 1
                                     )
                                 )
-
+                            },
+                            onAddToWishList = {
+                                wishListViewModel.addToWishList(
+                                    WishListItem(
+                                        productId = currentProduct.id,
+                                        title = currentProduct.title,
+                                        price = currentProduct.price,
+                                        photo = currentProduct.photos.firstOrNull() ?: "",
+                                        brand = currentProduct.brand
+                                    )
+                                )
                             }
                         )
                     }
