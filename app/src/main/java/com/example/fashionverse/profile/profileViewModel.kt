@@ -71,7 +71,6 @@ class ProfileViewModel(
         }
     }
 
-
     fun clearMessage(){
         successMessage=null
         errorMessage=null

@@ -1,28 +1,357 @@
 package com.example.fashionverse.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.authentication.AuthState
+import com.example.fashionverse.authentication.AuthViewModel
+import com.example.fashionverse.authentication.AuthViewModelFactory
+import com.example.fashionverse.profile.ProfileViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
+import com.example.fashionverse.ui.theme.productFont
+
 
 @Composable
-fun ProfileScreen(navController: NavController){
+fun ProfileScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
+    profileViewModel: ProfileViewModel = viewModel()
+) {
+
+    val authState by authViewModel.authState.collectAsState()
+
+    LaunchedEffect(authState) {
+        if (authState is AuthState.Authenticated) {
+            val userId = (authState as AuthState.Authenticated).userId
+            profileViewModel.loadProfile(userId)
+        }
+    }
+
+    var nameInput by remember { mutableStateOf("") }
+    var phoneInput by remember { mutableStateOf("") }
+    var addressInput by remember { mutableStateOf("") }
+
+    LaunchedEffect(profileViewModel.userProfile) {
+        nameInput = profileViewModel.userProfile.name
+        phoneInput = profileViewModel.userProfile.phone
+        addressInput = profileViewModel.userProfile.address
+    }
+
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(profileViewModel.successMessage) {
+        profileViewModel.successMessage?.let {
+            snackBarHostState.showSnackbar(it)
+            profileViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(profileViewModel.errorMessage) {
+        profileViewModel.errorMessage?.let {
+            snackBarHostState.showSnackbar(it)
+            profileViewModel.clearMessage()
+        }
+    }
+
     Scaffold(
-        modifier=Modifier.fillMaxSize().padding(top=30.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) }
-    ) {internalPadding->
-        LazyColumn(
-            modifier=Modifier.fillMaxSize().padding(internalPadding)
-        ) {  }
+        bottomBar = { BottomBar(navController = navController) },
+        snackbarHost = { SnackbarHost(hostState = snackBarHostState) }
+    ) { internalPadding ->
+
+        when {
+            profileViewModel.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(internalPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Color.Black)
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(internalPadding),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // Circle avatar with person icon (no image upload yet)
+                            Box(
+                                modifier = Modifier
+                                    .size(90.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, Color(0xFFCCCCCC), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "Profile Avatar",
+                                    modifier = Modifier.size(48.dp),
+                                    tint = Color(0xFF999999)
+                                )
+                            }
+
+                            // Email comes from AuthState not Firestore
+                            val email = if (authState is AuthState.Authenticated) {
+                                (authState as AuthState.Authenticated).email ?: ""
+                            } else ""
+
+                            Text(
+                                text = email,
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                letterSpacing = 0.3.sp
+                            )
+                        }
+                    }
+
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "PERSONAL INFO",
+                                    fontSize = 12.sp,
+                                    letterSpacing = 1.sp,
+                                    color = Color.Gray,
+                                    fontWeight = FontWeight.Medium
+                                )
+
+                                OutlinedTextField(
+                                    value = nameInput,
+                                    onValueChange = { nameInput = it },
+                                    label = { Text("Full Name") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    singleLine = true,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color.Black,
+                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = phoneInput,
+                                    onValueChange = { phoneInput = it },
+                                    label = { Text("Phone Number") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    singleLine = true,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color.Black,
+                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = addressInput,
+                                    onValueChange = { addressInput = it },
+                                    label = { Text("Address") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    minLines = 2,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color.Black,
+                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                    )
+                                )
+
+                                Button(
+                                    onClick = {
+                                        profileViewModel.saveProfile(
+                                            name = nameInput,
+                                            phone = phoneInput,
+                                            address = addressInput
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp),
+                                    shape = RoundedCornerShape(28.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.Black,
+                                        contentColor = Color.White
+                                    )
+                                ) {
+                                    Text(
+                                        text = "SAVE PROFILE",
+                                        fontSize = 14.sp,
+                                        letterSpacing = 1.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // ── ORDERS + WISHLIST CARD ──────────────────────────────
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+
+                                ProfileActionRow(
+                                    icon = Icons.Default.ShoppingBag,
+                                    label = "My Orders",
+                                    onClick = { navController.navigate("orderScreen") }
+                                )
+
+                                HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
+
+                                ProfileActionRow(
+                                    icon = Icons.Default.FavoriteBorder,
+                                    label = "Wishlist",
+                                    onClick = { /* coming soon */ }
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        Button(
+                            onClick = {
+                                authViewModel.logout()
+                                navController.navigate("login") {
+                                    // clears the entire back stack so user cannot press back to go home
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDDDDDD),
+                                contentColor = Color.Black
+                            )
+                        ) {
+                            Text(
+                                text = "LOGOUT",
+                                fontSize = 14.sp,
+                                letterSpacing = 1.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+// private so it can only be used inside this file
+@Composable
+private fun ProfileActionRow(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                modifier = Modifier.size(22.dp),
+                tint = productFont
+            )
+            Text(
+                text = label,
+                fontSize = 15.sp,
+                color = productFont
+            )
+        }
+        Text(
+            text = "→",
+            fontSize = 16.sp,
+            color = Color.Gray
+        )
     }
 }
