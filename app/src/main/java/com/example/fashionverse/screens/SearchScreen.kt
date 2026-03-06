@@ -1,18 +1,15 @@
 package com.example.fashionverse.screens
 
-import android.R.attr.singleLine
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -22,11 +19,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +30,8 @@ import androidx.navigation.NavController
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.Sections.ProductSection
+import com.example.fashionverse.WishList.WishListItem
+import com.example.fashionverse.WishList.WishListViewModel
 import com.example.fashionverse.search.SearchViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
@@ -43,110 +39,105 @@ import com.example.fashionverse.ui.theme.productFont
 @Composable
 fun SearchScreen(
     navController: NavController,
-    viewModel: SearchViewModel=viewModel()
-){
-
-    //reading the states from the viewModel
-    //same pattern as the HomeScreen- by keyword delegates the State<T> to a simple variable
+    viewModel: SearchViewModel = viewModel(),
+    wishListViewModel: WishListViewModel = viewModel()
+) {
     val searchQuery by viewModel.searchQuery
     val filteredProducts by viewModel.filteredProducts
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
 
     Scaffold(
-        modifier=Modifier.fillMaxSize().padding(top=30.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 30.dp),
         containerColor = homeScreenHeader,
-        topBar = {HomeScreenHeaderSection()},
-        bottomBar = {BottomBar(navController = navController)}
-    ) {
-        internalPadding->
-        if(isLoading){
+        topBar = { HomeScreenHeaderSection() },
+        bottomBar = { BottomBar(navController = navController) }
+    ) { internalPadding ->
+
+        if (isLoading) {
             Box(
-                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                modifier = Modifier.fillMaxSize().padding(internalPadding),
                 contentAlignment = Alignment.Center
-            ){
-                CircularProgressIndicator(
-                    color= productFont
+            ) {
+                CircularProgressIndicator(color = productFont)
+            }
+        } else if (errorMessage != null) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(internalPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = errorMessage ?: "Something went wrong",
+                    color = productFont
                 )
             }
-        }
-
-        else if(errorMessage!=null){
-            Box(
-                modifier=Modifier.fillMaxSize().padding(internalPadding),
-                contentAlignment = Alignment.Center
-            ){
-              Text(
-                  text=errorMessage?:"Something went wrong",
-                  color=productFont
-              )
-            }
-        }
-
-        else{
+        } else {
             LazyVerticalGrid(
-                modifier=Modifier.fillMaxSize().padding(internalPadding),
+                modifier = Modifier.fillMaxSize().padding(internalPadding),
                 columns = GridCells.Fixed(2),
-                state= rememberLazyGridState(),
+                state = rememberLazyGridState(),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                 contentPadding = PaddingValues(8.dp)
             ) {
-                item(span = {GridItemSpan(2)}){
+                item(span = { GridItemSpan(2) }) {
                     OutlinedTextField(
-                        value=searchQuery,
-                        onValueChange = {newText->
-                            viewModel.onSearchQueryChange(newText)
-                        },
-                        modifier=Modifier.fillMaxWidth().padding(bottom=8.dp),
+                        value = searchQuery,
+                        onValueChange = { newText -> viewModel.onSearchQueryChange(newText) },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                         placeholder = {
                             Text(
-                                text="Search by name or brand..",
-                                color=productFont.copy(alpha = 0.5f)
+                                text = "Search by name or brand..",
+                                color = productFont.copy(alpha = 0.5f)
                             )
                         },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = "Search",
-                                tint=productFont
+                                tint = productFont
                             )
-                    },
-                        colors= OutlinedTextFieldDefaults.colors(
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color.Black,
                             unfocusedBorderColor = Color.Black,
                             unfocusedTextColor = Color.Black,
                             focusedTextColor = Color.Black,
                             cursorColor = Color.Black
                         ),
-                        singleLine = true // This line prevents the textField from expanding tomultiple lines without this if the user types a long text  the bar keeps growing taller
+                        singleLine = true
                     )
                 }
 
-
-                if(filteredProducts.isEmpty()){
-                    item(span={GridItemSpan(2)}){
+                if (filteredProducts.isEmpty()) {
+                    item(span = { GridItemSpan(2) }) {
                         Box(
-                            modifier=Modifier.fillMaxWidth().padding(40.dp),
+                            modifier = Modifier.fillMaxWidth().padding(40.dp),
                             contentAlignment = Alignment.Center
-                        ){
-                            Text(
-                                text="No products found",
-                                color=productFont
-                            )
+                        ) {
+                            Text(text = "No products found", color = productFont)
                         }
                     }
                 }
 
-                items(filteredProducts){
-                    product->
+                items(filteredProducts) { product ->
                     ProductSection(
-                        title=product.title,
-                        description = product.description,
+                        title = product.title,
                         price = product.price,
                         photos = product.photos,
                         onProductClick = {
                             navController.navigate("productDetail/${product.id}")
+                        },
+                        onAddToWishList = {
+                            wishListViewModel.addToWishList(
+                                WishListItem(
+                                    productId = product.id,
+                                    title = product.title,
+                                    price = product.price,
+                                    photo = product.photos.firstOrNull() ?: "",
+                                    brand = product.brand
+                                )
+                            )
                         }
                     )
                 }
