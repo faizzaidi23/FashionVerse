@@ -1,5 +1,7 @@
 package com.example.fashionverse.sellerPart
 
+import com.example.fashionverse.Order.Order
+import com.example.fashionverse.Order.OrderItem
 import com.example.fashionverse.data.Product
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -76,5 +78,57 @@ class SellerRepository{
         }
 
         return productList
+    }
+
+    //this is to get all the orders from the users
+
+    suspend fun getSellerOrders(): List<Order> {
+        val snapshot = firestore.collection("orders").get().await()
+
+        val orderList = mutableListOf<Order>()
+
+        for (doc in snapshot.documents) {
+            val rawItems = doc.get("items") as? List<Map<String, Any>> ?: emptyList()
+
+            val orderItems = mutableListOf<OrderItem>()
+
+            for (item in rawItems) {
+                val orderItem = OrderItem(
+                    productId = item["productId"] as? String ?: "",
+                    title = item["title"] as? String ?: "",
+                    price = (item["price"] as? Long ?: 0).toInt(),
+                    photo = item["photo"] as? String ?: "",
+                    brand = item["brand"] as? String ?: "",
+                    selectedSize = item["selectedSize"] as? String ?: "",
+                    selectedColor = item["selectedColor"] as? String ?: "",
+                    quantity = (item["quantity"] as? Long ?: 1).toInt()
+                )
+                orderItems.add(orderItem)
+            }
+
+            val order = Order(
+                id = doc.id,
+                userId = doc.getString("userId") ?: "",
+                buyerName = doc.getString("buyerName") ?: "",
+                buyerPhone = doc.getString("buyerPhone") ?: "",
+                buyerAddress = doc.getString("buyerAddress") ?: "",
+                items = orderItems,
+                totalAmount = (doc.getLong("totalAmount") ?: 0).toInt(),
+                status = doc.getString("status") ?: "pending",
+                createdAt = doc.getLong("createdAt") ?: 0L
+            )
+            orderList.add(order)
+        }
+
+        return orderList
+    }
+
+    // orderId is the document id in the top-level orders collection
+    // newStatus can be "pending", "approved", "shipped", "delivered"
+    suspend fun updateOrderStatus(orderId: String, newStatus: String) {
+        firestore.collection("orders")
+            .document(orderId)
+            .update("status", newStatus)
+            .await()
     }
 }
