@@ -25,6 +25,8 @@ import com.example.fashionverse.screens.ProductDetailScreen
 import com.example.fashionverse.screens.ProfileScreen
 import com.example.fashionverse.screens.SearchScreen
 import com.example.fashionverse.screens.WishListScreen
+import com.example.fashionverse.sellerPart.AddEditProductScreen
+import com.example.fashionverse.sellerPart.SellerDashboardScreen
 
 @Composable
 fun AuthNavigation(){
@@ -115,6 +117,31 @@ fun AuthNavigation(){
         }
         composable("wishList") {
             WishListScreen(navController = navController)
+        }
+
+        // seller dashboard — shows all products with edit/delete
+        composable("sellerDashboard") {
+            SellerDashboardScreen(navController = navController)
+        }
+
+        // add new product — no productId passed
+        composable("addEditProduct") {
+            AddEditProductScreen(
+                navController = navController,
+                productId = null
+            )
+        }
+
+        // edit existing product — productId is passed
+        composable(
+            route = "addEditProduct/{productId}",
+            arguments = listOf(navArgument("productId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId")
+            AddEditProductScreen(
+                navController = navController,
+                productId = productId
+            )
         }
     }
 }

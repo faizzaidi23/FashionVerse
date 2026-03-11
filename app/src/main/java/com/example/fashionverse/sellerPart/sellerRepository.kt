@@ -49,4 +49,32 @@ class SellerRepository{
             .delete()
             .await()
     }
+
+    // fetching all products from the products collection
+    suspend fun fetchProducts(): List<Product> {
+        val snapshot = productsCollection.get().await()
+
+        val productList = mutableListOf<Product>()
+
+        for (doc in snapshot.documents) {
+            val product = Product(
+                id = doc.id,
+                title = doc.getString("title") ?: "",
+                description = doc.getString("description") ?: "",
+                price = (doc.getLong("price") ?: 0).toInt(),
+                photos = doc.get("photos") as? List<String> ?: emptyList(),
+                sizes = doc.get("sizes") as? List<String> ?: emptyList(),
+                colors = doc.get("colors") as? List<String> ?: emptyList(),
+                brand = doc.getString("brand") ?: "",
+                category = doc.get("category") as? List<String> ?: emptyList(),
+                inStock = doc.getBoolean("inStock") ?: true,
+                dimensions = doc.getString("dimensions"),
+                material = doc.getString("material"),
+                careInstructions = doc.get("careInstructions") as? List<String>
+            )
+            productList.add(product)
+        }
+
+        return productList
+    }
 }

@@ -91,8 +91,27 @@ class SellerViewModel(
         }
     }
 
-    fun clearMessage(){
-        _successMessage.value=null
-        _errorMessage.value=null
+    fun fetchProducts() {
+        viewModelScope.launch {
+            try {
+                _isLoading.value = true
+                _errorMessage.value = null
+                _products.value = repository.fetchProducts()
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Failed to fetch products"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun clearMessages() {
+        _successMessage.value = null
+        _errorMessage.value = null
+    }
+
+    // keeping old name too so nothing else breaks
+    fun clearMessage() {
+        clearMessages()
     }
 }

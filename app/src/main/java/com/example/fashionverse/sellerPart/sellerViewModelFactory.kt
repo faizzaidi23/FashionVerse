@@ -8,7 +8,6 @@ class SellerViewModelFactory(
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-
         // check if the requested ViewModel is SellerViewModel
         if (modelClass.isAssignableFrom(SellerViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")

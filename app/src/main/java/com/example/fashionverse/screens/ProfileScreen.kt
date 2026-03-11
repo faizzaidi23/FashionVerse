@@ -56,6 +56,7 @@ import com.example.fashionverse.authentication.AuthState
 import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
 import com.example.fashionverse.profile.ProfileViewModel
+import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 
@@ -64,10 +65,16 @@ import com.example.fashionverse.ui.theme.productFont
 fun ProfileScreen(
     navController: NavController,
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
-    profileViewModel: ProfileViewModel = viewModel()
+    profileViewModel: ProfileViewModel = viewModel(),
+    sellerViewModel: SellerViewModel = viewModel()
 ) {
-
     val authState by authViewModel.authState.collectAsState()
+    val isSeller by sellerViewModel.isSeller
+
+    // check if current user is seller when screen opens
+    LaunchedEffect(Unit) {
+        sellerViewModel.checkIfSeller()
+    }
 
     LaunchedEffect(authState) {
         if (authState is AuthState.Authenticated) {
@@ -281,6 +288,16 @@ fun ProfileScreen(
                                     label = "Wishlist",
                                     onClick = { navController.navigate("wishList") }
                                 )
+
+                                // only visible if the logged in user is the seller
+                                if (isSeller) {
+                                    HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
+                                    ProfileActionRow(
+                                        icon = Icons.Default.ShoppingBag,
+                                        label = "Seller Dashboard",
+                                        onClick = { navController.navigate("sellerDashboard") }
+                                    )
+                                }
                             }
                         }
                     }
