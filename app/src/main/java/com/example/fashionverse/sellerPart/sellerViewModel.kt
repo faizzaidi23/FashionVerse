@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fashionverse.Order.Order
 import com.example.fashionverse.data.Product
 import kotlinx.coroutines.launch
 
@@ -20,6 +21,9 @@ class SellerViewModel(
 
     private val _products = mutableStateOf<List<Product>>(emptyList())
     val products:State<List<Product>> = _products
+
+    private val _sellerOrders = mutableStateOf<List<Order>>(emptyList())
+    val sellerOrders: State<List<Order>> = _sellerOrders
 
     private val _isLoading = mutableStateOf(false)
     val isLoading:State<Boolean> = _isLoading
@@ -99,6 +103,37 @@ class SellerViewModel(
                 _products.value = repository.fetchProducts()
             } catch (e: Exception) {
                 _errorMessage.value = e.message ?: "Failed to fetch products"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun fetchSellerOrders() {
+        viewModelScope.launch {
+            try {
+                _isLoading.value = true
+                _errorMessage.value = null
+                _sellerOrders.value = repository.getSellerOrders()
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Failed to fetch orders"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun updateOrderStatus(orderId: String, newStatus: String) {
+        viewModelScope.launch {
+            try {
+                _isLoading.value = true
+                _errorMessage.value = null
+                repository.updateOrderStatus(orderId, newStatus)
+                // refresh the orders list so UI shows updated status immediately
+                _sellerOrders.value = repository.getSellerOrders()
+                _successMessage.value = "Order status updated to $newStatus"
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Failed to update order status"
             } finally {
                 _isLoading.value = false
             }

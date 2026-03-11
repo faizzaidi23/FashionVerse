@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -95,7 +97,6 @@ fun SellerDashboardScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    // navigate to AddEditProductScreen with no productId (means add new)
                     navController.navigate("addEditProduct")
                 },
                 containerColor = Color.Black,
@@ -110,8 +111,6 @@ fun SellerDashboardScreen(
     ) { internalPadding ->
 
         when {
-
-            // show loading indicator while fetching products
             isLoading -> {
                 Box(
                     modifier = Modifier
@@ -150,6 +149,25 @@ fun SellerDashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
+                        // View Orders button at the top of the product list
+                        Button(
+                            onClick = { navController.navigate("sellerOrders") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Black,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                text = "VIEW ALL ORDERS",
+                                fontSize = 14.sp,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "YOUR PRODUCTS",
                             fontSize = 12.sp,

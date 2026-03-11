@@ -27,6 +27,7 @@ import com.example.fashionverse.screens.SearchScreen
 import com.example.fashionverse.screens.WishListScreen
 import com.example.fashionverse.sellerPart.AddEditProductScreen
 import com.example.fashionverse.sellerPart.SellerDashboardScreen
+import com.example.fashionverse.sellerPart.SellerOrdersScreen
 
 @Composable
 fun AuthNavigation(){
@@ -122,6 +123,11 @@ fun AuthNavigation(){
         // seller dashboard — shows all products with edit/delete
         composable("sellerDashboard") {
             SellerDashboardScreen(navController = navController)
+        }
+
+        // seller orders — shows all orders from all buyers
+        composable("sellerOrders") {
+            SellerOrdersScreen(navController = navController)
         }
 
         // add new product — no productId passed
