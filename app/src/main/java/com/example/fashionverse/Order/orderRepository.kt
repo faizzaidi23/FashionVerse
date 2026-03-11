@@ -31,12 +31,16 @@ class orderRepository{
         */
         val orderMap=hashMapOf(
             "userId" to order.userId,
+            "buyerName" to order.buyerName,
+            "buyerPhone" to order.buyerPhone,
+            "buyerAddress" to order.buyerAddress,
             "items" to order.items.map{item->
                 hashMapOf(
                     "productId" to item.productId,
                     "title" to item.title,
                     "price" to item.price,
                     "photo" to item.photo,
+                    "brand" to item.brand,
                     "selectedSize" to item.selectedSize,
                     "selectedColor" to item.selectedColor,
                     "quantity" to item.quantity
@@ -47,9 +51,15 @@ class orderRepository{
             "createdAt" to order.createdAt
         )
 
+        //writing to buyer's own subcollection -- buyer sees their orders
         firestore.collection("users")
             .document(userId)
             .collection("orders")
+            .add(orderMap)
+            .await()
+
+        //this is for the top-level orders collection- seller sees all the orders
+        firestore.collection("orders")
             .add(orderMap)
             .await()
     }
