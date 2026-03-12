@@ -129,7 +129,7 @@ fun SellerOrdersScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(internalPadding),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
