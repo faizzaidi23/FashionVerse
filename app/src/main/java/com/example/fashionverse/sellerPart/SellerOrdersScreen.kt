@@ -336,7 +336,7 @@ fun SellerOrderItemRow(item: OrderItem) {
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(13.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
