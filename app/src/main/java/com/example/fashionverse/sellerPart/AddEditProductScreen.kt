@@ -1,5 +1,6 @@
 package com.example.fashionverse.sellerPart
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,6 +87,20 @@ fun AddEditProductScreen(
     var colorsInput by remember { mutableStateOf("") }
     var categoryInput by remember { mutableStateOf("") }
     var careInput by remember { mutableStateOf("") }
+
+    // Multi-select state for dialogs
+    var showSizesDialog by remember { mutableStateOf(false) }
+    var showColorsDialog by remember { mutableStateOf(false) }
+    var showCategoriesDialog by remember { mutableStateOf(false) }
+
+    var selectedSizes by remember { mutableStateOf(setOf<String>()) }
+    var selectedColors by remember { mutableStateOf(setOf<String>()) }
+    var selectedCategories by remember { mutableStateOf(setOf<String>()) }
+
+    // Predefined options
+    val sizeOptions = listOf("XS", "S", "M", "L", "XL", "XXL")
+    val colorOptions = listOf("Red", "Blue", "Green", "Black", "White", "Yellow", "Pink", "Purple", "Orange", "Gray")
+    val categoryOptions = listOf("Tops", "Bottoms", "Dresses", "Outerwear", "Accessories", "Shoes", "Formal", "Casual")
 
     // if we are in EDIT mode, find the product and pre-fill the form fields
     LaunchedEffect(productId, products) {
@@ -203,20 +221,26 @@ fun AddEditProductScreen(
                             singleLine = false,
                             minLines = 2
                         )
-                        FormField(
-                            label = "Sizes (comma separated, e.g. S,M,L,XL)",
-                            value = sizesInput,
-                            onValueChange = { sizesInput = it }
+                        MultiSelectField(
+                            label = "Sizes",
+                            selectedItems = sizesInput.split(",").map { it.trim() }.toSet(),
+                            onClick = {
+                                showSizesDialog = true
+                            }
                         )
-                        FormField(
-                            label = "Colors (comma separated, e.g. #FFFFFF,#000000)",
-                            value = colorsInput,
-                            onValueChange = { colorsInput = it }
+                        MultiSelectField(
+                            label = "Colors",
+                            selectedItems = colorsInput.split(",").map { it.trim() }.toSet(),
+                            onClick = {
+                                showColorsDialog = true
+                            }
                         )
-                        FormField(
-                            label = "Categories (comma separated)",
-                            value = categoryInput,
-                            onValueChange = { categoryInput = it }
+                        MultiSelectField(
+                            label = "Categories",
+                            selectedItems = categoryInput.split(",").map { it.trim() }.toSet(),
+                            onClick = {
+                                showCategoriesDialog = true
+                            }
                         )
                     }
                 }
@@ -344,6 +368,87 @@ fun AddEditProductScreen(
             }
         }
     }
+
+    // Sizes multi-select dialog
+    if (showSizesDialog) {
+        // Initialize selectedSizes from current input when dialog opens
+        LaunchedEffect(showSizesDialog) {
+            selectedSizes = sizesInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        }
+        MultiSelectDialog(
+            title = "Select Sizes",
+            options = sizeOptions,
+            selectedItems = selectedSizes,
+            onItemSelected = { item, isSelected ->
+                if (isSelected) {
+                    selectedSizes = selectedSizes + item
+                } else {
+                    selectedSizes = selectedSizes - item
+                }
+            },
+            onConfirm = {
+                sizesInput = selectedSizes.joinToString(", ")
+                showSizesDialog = false
+            },
+            onDismiss = {
+                showSizesDialog = false
+            }
+        )
+    }
+
+    // Colors multi-select dialog
+    if (showColorsDialog) {
+        // Initialize selectedColors from current input when dialog opens
+        LaunchedEffect(showColorsDialog) {
+            selectedColors = colorsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        }
+        MultiSelectDialog(
+            title = "Select Colors",
+            options = colorOptions,
+            selectedItems = selectedColors,
+            onItemSelected = { item, isSelected ->
+                if (isSelected) {
+                    selectedColors = selectedColors + item
+                } else {
+                    selectedColors = selectedColors - item
+                }
+            },
+            onConfirm = {
+                colorsInput = selectedColors.joinToString(", ")
+                showColorsDialog = false
+            },
+            onDismiss = {
+                showColorsDialog = false
+            }
+        )
+    }
+
+    // Categories multi-select dialog
+    if (showCategoriesDialog) {
+        // Initialize selectedCategories from current input when dialog opens
+        LaunchedEffect(showCategoriesDialog) {
+            selectedCategories = categoryInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        }
+        MultiSelectDialog(
+            title = "Select Categories",
+            options = categoryOptions,
+            selectedItems = selectedCategories,
+            onItemSelected = { item, isSelected ->
+                if (isSelected) {
+                    selectedCategories = selectedCategories + item
+                } else {
+                    selectedCategories = selectedCategories - item
+                }
+            },
+            onConfirm = {
+                categoryInput = selectedCategories.joinToString(", ")
+                showCategoriesDialog = false
+            },
+            onDismiss = {
+                showCategoriesDialog = false
+            }
+        )
+    }
 }
 
 // reusable card that wraps form fields with a section title
@@ -439,3 +544,99 @@ fun AddEditHeader(
     }
 }
 
+// Multi-select dialog for predefined options (Sizes, Colors, Categories)
+@Composable
+fun MultiSelectDialog(
+    title: String,
+    options: List<String>,
+    selectedItems: Set<String>,
+    onItemSelected: (String, Boolean) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = selectedItems.contains(option),
+                            onCheckedChange = { isChecked ->
+                                onItemSelected(option, isChecked)
+                            },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = Color.Black,
+                                uncheckedColor = Color.Gray
+                            )
+                        )
+                        Text(
+                            text = option,
+                            modifier = Modifier.padding(start = 12.dp),
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+            ) {
+                Text("Done", color = Color.White)
+            }
+        },
+        dismissButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+            ) {
+                Text("Cancel", color = Color.White)
+            }
+        }
+    )
+}
+
+// Display selected items as comma-separated text
+@Composable
+fun MultiSelectField(
+    label: String,
+    selectedItems: Set<String>,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    OutlinedTextField(
+        value = selectedItems.joinToString(", "),
+        onValueChange = {},
+        label = { Text(label) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        readOnly = true,
+        enabled = enabled,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color.Black,
+            unfocusedBorderColor = Color(0xFFCCCCCC),
+            focusedLabelColor = Color.Black,
+            unfocusedLabelColor = Color.Gray,
+            disabledTextColor = Color.Black,
+            disabledBorderColor = Color(0xFFCCCCCC),
+            disabledLabelColor = Color.Gray
+        ),
+        trailingIcon = {
+            Text("▼", fontSize = 12.sp, color = Color.Gray)
+        }
+    )
+}

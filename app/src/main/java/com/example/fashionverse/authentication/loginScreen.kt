@@ -104,7 +104,12 @@ fun LoginScreen(
                 unfocusedLabelColor = Color(0xFF666666),
                 cursorColor = Color.Black,
                 focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                unfocusedTextColor = Color.Black,
+                errorBorderColor = Color.Black,
+                errorCursorColor = Color.Black,
+                errorTextColor = Color.Black,
+                errorLabelColor = Color.Black,
+                errorPlaceholderColor = Color.Black
             )
         )
 
@@ -130,8 +135,13 @@ fun LoginScreen(
                 focusedLabelColor = Color.Black,
                 unfocusedLabelColor = Color(0xFF666666),
                 cursorColor = Color.Black,
+                focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black,
-                focusedTextColor = Color.Black
+                errorBorderColor = Color.Black,
+                errorCursorColor = Color.Black,
+                errorTextColor = Color.Black,
+                errorLabelColor = Color.Black,
+                errorPlaceholderColor = Color.Black
             )
         )
 

@@ -131,7 +131,12 @@ fun RegisterScreen(
                 unfocusedLabelColor = Color(0xFF666666),
                 cursorColor = Color.Black,
                 focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                unfocusedTextColor = Color.Black,
+                errorBorderColor = Color.Black,
+                errorCursorColor = Color.Black,
+                errorTextColor = Color.Black,
+                errorLabelColor = Color.Black,
+                errorPlaceholderColor = Color.Black
             )
         )
 
@@ -157,8 +162,13 @@ fun RegisterScreen(
                 focusedLabelColor = Color.Black,
                 unfocusedLabelColor = Color(0xFF666666),
                 cursorColor = Color.Black,
+                focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black,
-                focusedTextColor = Color.Black
+                errorBorderColor = Color.Black,
+                errorCursorColor = Color.Black,
+                errorTextColor = Color.Black,
+                errorLabelColor = Color.Black,
+                errorPlaceholderColor = Color.Black
             )
         )
 
@@ -184,6 +194,13 @@ fun RegisterScreen(
                 focusedLabelColor = Color.Black,
                 unfocusedLabelColor = Color(0xFF666666),
                 cursorColor = Color.Black,
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
+                errorBorderColor = Color.Black,
+                errorCursorColor = Color.Black,
+                errorTextColor = Color.Black,
+                errorLabelColor = Color.Black,
+                errorPlaceholderColor = Color.Black
 
             )
         )
