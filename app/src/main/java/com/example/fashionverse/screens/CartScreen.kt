@@ -20,6 +20,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +39,7 @@ import com.example.fashionverse.Order.orderViewModel
 import com.example.fashionverse.Order.orderViewModelFactory
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 import com.google.firebase.auth.FirebaseAuth
@@ -45,82 +48,125 @@ import com.google.firebase.auth.FirebaseAuth
 fun CartScreen(
     navController: NavController,
     viewModel: cartViewModel = viewModel(factory = cartViewModelFactory()),
-    orderViewModel: orderViewModel = viewModel(factory = orderViewModelFactory())
+    orderViewModel: orderViewModel = viewModel(factory = orderViewModelFactory()),
+    sellerViewModel: SellerViewModel = viewModel()
 ){
+    val isSeller = sellerViewModel.isSeller.value
+    val isSellerLoading = sellerViewModel.isLoading.value  // ✅ added
+
+    LaunchedEffect(Unit) {
+        sellerViewModel.checkIfSeller()
+    }
+
     Scaffold(
-        modifier=Modifier.fillMaxSize().padding(top=30.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
         bottomBar = { BottomBar(navController = navController) }
-    ){internalpadding->
+    ) { internalpadding ->
 
-        when{
-            viewModel.isLoading->{
+        when {
+            viewModel.isLoading || isSellerLoading -> {
                 Box(
-                    modifier=Modifier.fillMaxSize()
-                        .padding(internalpadding),
+                    modifier = Modifier.fillMaxSize().padding(internalpadding),
                     contentAlignment = Alignment.Center
-                ){
-                    CircularProgressIndicator(color=Color.Black)
+                ) {
+                    CircularProgressIndicator(color = Color.Black)
                 }
             }
-
-
-            //when the cartScreen is empty there is nothing in the cart
-            viewModel.cartItems.isEmpty()->{
-                Box(modifier= Modifier.fillMaxSize().padding(internalpadding),
-                    contentAlignment = Alignment.Center){
+            isSeller -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(internalpadding),
+                    contentAlignment = Alignment.Center
+                ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement=Arrangement.spacedBy(16.dp)
-                    ){
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         Text(
-                            text="Your Cart is Empty",
-                            fontSize=18.sp,
-                            color= productFont,
-                            letterSpacing = 0.5.sp
+                            text = "You are a Seller",
+                            fontSize = 18.sp,
+                            color = productFont,
+                            letterSpacing = 0.5.sp,
+                            fontWeight = FontWeight.Medium
                         )
-
+                        Text(
+                            text = "Cart is not available for sellers",
+                            fontSize = 16.sp,
+                            color = Color.Gray,
+                            letterSpacing = 0.3.sp
+                        )
                         Button(
-                            onClick = {navController.popBackStack()},
-                            shape= RoundedCornerShape(28.dp),
-                            colors= ButtonDefaults.buttonColors(
+                            onClick = { navController.popBackStack() },
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.Black,
-                                contentColor=Color.White
+                                contentColor = Color.White
                             )
-                        ){
-                          Text("Continue Shopping",
-                          fontSize=14.sp,
-                              letterSpacing = 1.sp
-                          )
+                        ) {
+                            Text(
+                                "Go Back",
+                                fontSize = 14.sp,
+                                letterSpacing = 1.sp
+                            )
                         }
-
                     }
                 }
             }
 
-            else->{
+            viewModel.cartItems.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(internalpadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Text(
+                            text = "Your Cart is Empty",
+                            fontSize = 18.sp,
+                            color = productFont,
+                            letterSpacing = 0.5.sp
+                        )
+                        Button(
+                            onClick = { navController.popBackStack() },
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Black,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                "Continue Shopping",
+                                fontSize = 14.sp,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            else -> {
                 Column(
-                    modifier=Modifier.fillMaxSize()
-                        .padding(internalpadding)
-                ){
+                    modifier = Modifier.fillMaxSize().padding(internalpadding)
+                ) {
                     LazyColumn(
-                        modifier=Modifier.weight(1f),
+                        modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ){
-                        items(viewModel.cartItems){
-                            cartItem->
+                    ) {
+                        items(viewModel.cartItems) { cartItem ->
                             CartSection(
                                 cartItem = cartItem,
-                                onRemove = {viewModel.removeFromCart(it)},
-                                onIncrease = {viewModel.updateQuantity(it,it.quantity+1)},
-                                onDecrease={
-                                    if(it.quantity>1){
-                                        viewModel.updateQuantity(it,it.quantity-1)
+                                onRemove = { viewModel.removeFromCart(it) },
+                                onIncrease = { viewModel.updateQuantity(it, it.quantity + 1) },
+                                onDecrease = {
+                                    if (it.quantity > 1) {
+                                        viewModel.updateQuantity(it, it.quantity - 1)
                                     }
                                 },
-                                onCardClick = {productId->
+                                onCardClick = { productId ->
                                     navController.navigate("productDetail/$productId")
                                 }
                             )
@@ -128,50 +174,32 @@ fun CartScreen(
                     }
 
                     Surface(
-                        modifier=Modifier.fillMaxWidth(),
-                        color=Color.White,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color.White,
                         shadowElevation = 8.dp
-                    ){
+                    ) {
                         Column(
-                            modifier=Modifier.fillMaxWidth().padding(20.dp),
+                            modifier = Modifier.fillMaxWidth().padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ){
-                          Row(
-                              modifier=Modifier.fillMaxWidth(),
-                              horizontalArrangement = Arrangement.SpaceBetween
-                          ){
-                              Text(
-                                  text = "Total Items",
-                                  fontSize = 14.sp,
-                                  color = Color.Gray
-                              )
-                              Text(
-                                  text = "${viewModel.totalQuantity}",
-                                  fontSize = 14.sp,
-                                  color = productFont
-                              )
-                          }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(text = "Total Items", fontSize = 14.sp, color = Color.Gray)
+                                Text(text = "${viewModel.totalQuantity}", fontSize = 14.sp, color = productFont)
+                            }
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = "Total Price",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = productFont
-                                )
-                                Text(
-                                    text = "$ ${viewModel.totalPrice}",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = productFont
-                                )
+                                Text(text = "Total Price", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = productFont)
+                                Text(text = "$ ${viewModel.totalPrice}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = productFont)
                             }
 
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                            Spacer(modifier=Modifier.height(8.dp))
                             Button(
                                 onClick = {
                                     val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
@@ -196,26 +224,19 @@ fun CartScreen(
                                     orderViewModel.placeOrder(order)
                                     navController.navigate("orderScreen")
                                 },
-                                modifier=Modifier.fillMaxWidth().height(56.dp),
-                                shape=RoundedCornerShape(28.dp),
-                                colors= ButtonDefaults.buttonColors(
-                                    containerColor=Color.Black,
-                                    contentColor=Color.White
+                                modifier = Modifier.fillMaxWidth().height(56.dp),
+                                shape = RoundedCornerShape(28.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color.Black,
+                                    contentColor = Color.White
                                 )
-                            ){
-                                Text(
-                                    text="Proceed to checkout",
-                                    fontSize=14.sp,
-                                    letterSpacing=1.sp
-                                )
-
+                            ) {
+                                Text(text = "Proceed to checkout", fontSize = 14.sp, letterSpacing = 1.sp)
                             }
                         }
                     }
-
                 }
             }
         }
-
     }
 }

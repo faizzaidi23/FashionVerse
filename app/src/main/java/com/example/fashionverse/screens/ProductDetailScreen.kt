@@ -40,6 +40,7 @@ import com.example.fashionverse.productDetailScreenSections.ProductDescriptionAc
 import com.example.fashionverse.productDetailScreenSections.ProductImageCarouselSection
 import com.example.fashionverse.productDetailScreenSections.ProductInfoSection
 import com.example.fashionverse.productDetailScreenSections.ProductSizeSelectorSection
+import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 
 @Composable
@@ -48,7 +49,8 @@ fun ProductDetailScreen(
     productId: String,
     viewModel: ProductDetailViewModel = viewModel(),
     cartViewModel: cartViewModel = viewModel(factory = cartViewModelFactory()),
-    wishListViewModel: WishListViewModel = viewModel()
+    wishListViewModel: WishListViewModel = viewModel(),
+    sellerViewModel: SellerViewModel = viewModel()
 ) {
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId = productId)
@@ -57,11 +59,17 @@ fun ProductDetailScreen(
     val product by viewModel.product
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
+    val isSeller by sellerViewModel.isSeller
 
     var selectedSize by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf("") }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Check if current user is a seller when screen opens
+    LaunchedEffect(Unit) {
+        sellerViewModel.checkIfSeller()
+    }
 
     /*
     since showSnackbar expects string to be  put inside it we cannot pass String? that's why we are using let here
@@ -194,6 +202,7 @@ fun ProductDetailScreen(
                             product = currentProduct,
                             selectedSize = selectedSize,
                             selectedColor = selectedColor,
+                            isSeller = isSeller,
                             onAddToCart = {
                                 cartViewModel.addToCart(
                                     CartItem(
