@@ -116,7 +116,14 @@ fun ProfileScreen(
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
         bottomBar = { BottomBar(navController = navController) },
-        snackbarHost = { SnackbarHost(hostState = snackBarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackBarHostState){
+            snackBarData->
+            androidx.compose.material3.Snackbar(
+                snackbarData = snackBarData,
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
+        } }
     ) { internalPadding ->
 
         when {
@@ -208,7 +215,12 @@ fun ProfileScreen(
                                     singleLine = true,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Black,
-                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                        unfocusedBorderColor = Color(0xFFCCCCCC),
+                                        cursorColor = Color.Black,
+                                        unfocusedLabelColor = Color.Black,
+                                        focusedLabelColor = Color.Black,
+                                        focusedTextColor = Color.Black,
+                                        unfocusedTextColor = Color.Black
                                     )
                                 )
 
@@ -221,7 +233,12 @@ fun ProfileScreen(
                                     singleLine = true,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Black,
-                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                        unfocusedBorderColor = Color(0xFFCCCCCC),
+                                        cursorColor = Color.Black,
+                                        unfocusedLabelColor = Color.Black,
+                                        focusedLabelColor = Color.Black,
+                                        focusedTextColor = Color.Black,
+                                        unfocusedTextColor = Color.Black
                                     )
                                 )
 
@@ -234,7 +251,12 @@ fun ProfileScreen(
                                     minLines = 2,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Black,
-                                        unfocusedBorderColor = Color(0xFFCCCCCC)
+                                        unfocusedBorderColor = Color(0xFFCCCCCC),
+                                        cursorColor = Color.Black,
+                                        unfocusedLabelColor = Color.Black,
+                                        focusedLabelColor = Color.Black,
+                                        focusedTextColor = Color.Black,
+                                        unfocusedTextColor = Color.Black
                                     )
                                 )
 
@@ -315,8 +337,8 @@ fun ProfileScreen(
                                 .height(52.dp),
                             shape = RoundedCornerShape(28.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFDDDDDD),
-                                contentColor = Color.Black
+                                containerColor =Color.Black,
+                                contentColor = Color.White
                             )
                         ) {
                             Text(
