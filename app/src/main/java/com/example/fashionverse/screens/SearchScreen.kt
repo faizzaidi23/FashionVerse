@@ -125,6 +125,8 @@ fun SearchScreen(
                         title = product.title,
                         price = product.price,
                         photos = product.photos,
+                        productId = product.id,
+                        isInWishlist = wishListViewModel.wishlistItems.any { it.productId == product.id },
                         onProductClick = {
                             navController.navigate("productDetail/${product.id}")
                         },

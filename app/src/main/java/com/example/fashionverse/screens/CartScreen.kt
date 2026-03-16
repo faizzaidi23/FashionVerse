@@ -52,7 +52,7 @@ fun CartScreen(
     sellerViewModel: SellerViewModel = viewModel()
 ){
     val isSeller = sellerViewModel.isSeller.value
-    val isSellerLoading = sellerViewModel.isLoading.value  // ✅ added
+    val isSellerLoading = sellerViewModel.isLoading.value
 
     LaunchedEffect(Unit) {
         sellerViewModel.checkIfSeller()

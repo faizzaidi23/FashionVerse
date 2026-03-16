@@ -235,6 +235,8 @@ fun HomeScreen(
                             title = product.title,
                             price = product.price,
                             photos = product.photos,
+                            productId = product.id,
+                            isInWishlist = wishListViewModel.wishlistItems.any { it.productId == product.id },
                             onProductClick = { onProductClick(product.id) },
                             onAddToWishList = {
                                 wishListViewModel.addToWishList(
