@@ -66,7 +66,7 @@ fun ProductSection(
                 // Heart button — top right corner of the image
                 Surface(
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = Color.White.copy(alpha = 0.86f),
                     shadowElevation = 2.dp,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
