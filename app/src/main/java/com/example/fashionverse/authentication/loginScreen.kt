@@ -84,6 +84,7 @@ fun LoginScreen(
 
         Spacer(Modifier.height(40.dp))
 
+
         // Email field
         OutlinedTextField(
             value = email,
@@ -169,6 +170,7 @@ fun LoginScreen(
             )
         }
 
+
         Spacer(Modifier.height(32.dp))
 
         // Login button or loading indicator
@@ -207,6 +209,7 @@ fun LoginScreen(
         }
 
         Spacer(Modifier.height(24.dp))
+
 
         // Register link
         TextButton(onClick = onRegisterClick) {

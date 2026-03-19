@@ -278,7 +278,7 @@ fun RegisterScreen(
                 text = "ALREADY HAVE AN ACCOUNT?  SIGN IN",
                 fontSize = 11.sp,
                 color = Color(0xFF666666),
-                letterSpacing = 1.sp,
+                letterSpacing = 1.2.sp,
                 textAlign = TextAlign.Center
             )
         }
