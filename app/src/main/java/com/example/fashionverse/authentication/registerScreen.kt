@@ -123,7 +123,7 @@ fun RegisterScreen(
             singleLine = true,
             isError = errorMessage.isNotEmpty() || authState is AuthState.Error,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(5.dp),
+            shape = RoundedCornerShape(6.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color(0xFFCCCCCC),
