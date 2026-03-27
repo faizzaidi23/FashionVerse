@@ -181,7 +181,7 @@ fun RegisterScreen(
                 confirmPassword = it
                 errorMessage = ""
             },
-            label = { Text("CONFIRM PASSWORD", fontSize = 11.sp, letterSpacing = 3.sp) },
+            label = { Text("CONFIRM PASSWORD", fontSize = 11.sp, letterSpacing = 4.sp) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
