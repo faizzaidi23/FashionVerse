@@ -36,13 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+
 @Composable
 fun RegisterScreen(
     viewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
     onLoginClick: () -> Unit
-) {
-    val authState by viewModel.authState.collectAsState()
+){
 
+    val authState by viewModel.authState.collectAsState()
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
