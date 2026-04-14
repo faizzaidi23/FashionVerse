@@ -77,7 +77,7 @@ fun LoginScreen(
 
         Text(
             text = "Sign in to your account",
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             color = Color(0xFF666666),
             letterSpacing = 0.5.sp
         )
