@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -225,29 +226,38 @@ fun HomeScreen(
                         .fillMaxSize()
                         .background(color = homeScreenHeader),
                     columns = GridCells.Fixed(2),
+                    contentPadding=PaddingValues(10.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     state = rememberLazyGridState()
                 ) {
                     items(products.size) { index ->
                         val product = products[index]
+
+                        val wishListItem=wishListViewModel.wishListItems.find{
+                            it.productId==product.id
+                        }
                         ProductSection(
                             title = product.title,
                             price = product.price,
                             photos = product.photos,
                             productId = product.id,
-                            isInWishlist = wishListViewModel.wishListItems.any { it.productId == product.id },
+                            isInWishlist = wishListItem!=null,
                             onProductClick = { onProductClick(product.id) },
                             onAddToWishList = {
-                                wishListViewModel.addToWishList(
-                                    WishListItem(
-                                        productId = product.id,
-                                        title = product.title,
-                                        price = product.price,
-                                        photo = product.photos.firstOrNull() ?: "",
-                                        brand = product.brand
+                                if(wishListItem!=null){
+                                    wishListViewModel.removeFromWishList(wishListItem)
+                                }else{
+                                    wishListViewModel.addToWishList(
+                                        WishListItem(
+                                            productId=product.id,
+                                            title=product.title,
+                                            price=product.price,
+                                            photo=product.photos.firstOrNull()?:"",
+                                            brand=product.brand
+                                        )
                                     )
-                                )
+                                }
                             }
                         )
                     }

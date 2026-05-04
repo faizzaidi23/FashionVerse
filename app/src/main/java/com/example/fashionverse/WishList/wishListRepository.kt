@@ -54,7 +54,8 @@ class WishListRepository {
             .collection("users")
             .document(userId)
             .collection("wishlist")
-            .add(itemMap)
+            .document(item.productId)
+            .set(itemMap)
             .await()
     }
 
@@ -65,7 +66,7 @@ class WishListRepository {
             .collection("users")
             .document(userId)
             .collection("wishlist")
-            .document(item.id)
+            .document(item.productId)
             .delete()
             .await()
     }

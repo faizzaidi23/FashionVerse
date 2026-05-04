@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -41,65 +43,72 @@ fun ProductSection(
     onProductClick: () -> Unit,
     onAddToWishList: () -> Unit
 ) {
-    val isWishlisted = remember { mutableStateOf(isInWishlist) }
-
     Card(
-        modifier = Modifier.aspectRatio(0.5f),
+        modifier = Modifier
+            .padding(6.dp)
+            .aspectRatio(0.58f),
+        shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(containerColor = homeScreenHeader),
         onClick = onProductClick
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
 
-            // Box so we can overlay the heart button on top of the image
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
                 AsyncImage(
                     modifier = Modifier.fillMaxSize(),
                     model = photos.firstOrNull(),
-                    contentDescription = null,
+                    contentDescription = title,
                     contentScale = ContentScale.Crop
                 )
 
-                // Heart button — top right corner of the image
                 Surface(
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    color = Color.White.copy(alpha = 0.86f),
-                    shadowElevation = 2.dp,
+                    color = Color.White.copy(alpha = 0.9f),
+                    shadowElevation = 3.dp,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(6.dp)
+                        .padding(8.dp)
                         .size(36.dp)
                 ) {
-                    IconButton(onClick = {
-                        isWishlisted.value = !isWishlisted.value
-                        onAddToWishList()
-                    }) {
+                    IconButton(onClick = onAddToWishList) {
                         Icon(
-                            imageVector = if (isWishlisted.value) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Add to Wishlist",
-                            tint = if (isWishlisted.value) Color.Red else Color.Black,
-                            modifier = Modifier.size(18.dp)
+                            imageVector = if (isInWishlist) {
+                                Icons.Filled.Favorite
+                            } else {
+                                Icons.Default.FavoriteBorder
+                            },
+                            contentDescription = "Wishlist",
+                            tint = if (isInWishlist) Color.Red else Color.Black,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(3.dp))
             Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = title,
-                    fontSize = 18.sp,
-                    color = productFont
+                    fontSize = 15.sp,
+                    color = productFont,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+
+                Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
-                    text = "$ ${price}",
-                    fontSize = 24.sp,
+                    text = "$ $price",
+                    fontSize = 19.sp,
                     color = productFont
                 )
             }

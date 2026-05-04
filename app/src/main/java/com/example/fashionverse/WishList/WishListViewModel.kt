@@ -42,6 +42,7 @@ class WishListViewModel(
     }
 
     fun addToWishList(item: WishListItem) {
+        wishListItems=wishListItems+item
         viewModelScope.launch {
             try {
                 repository.addToWishList(item)
@@ -54,12 +55,14 @@ class WishListViewModel(
     }
 
     fun removeFromWishList(item: WishListItem) {
+        val oldList=wishListItems
+        wishListItems=wishListItems.filter{it.productId!=item.productId}
         viewModelScope.launch {
             try {
                 repository.removeFromWishList(item)
-                fetchWishListItems()
                 successMessage = "Removed from Wishlist"
             } catch (e: Exception) {
+                wishListItems=oldList
                 errorMessage = e.message ?: "Failed to remove from wishlist"
             }
         }
@@ -70,4 +73,3 @@ class WishListViewModel(
         errorMessage = null
     }
 }
-
