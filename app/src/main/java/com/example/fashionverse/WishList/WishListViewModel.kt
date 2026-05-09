@@ -1,27 +1,27 @@
 package com.example.fashionverse.WishList
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class WishListViewModel(
     private val repository: WishListRepository = WishListRepository()
 ) : ViewModel() {
 
-    var wishListItems by mutableStateOf<List<WishListItem>>(emptyList())
-        private set
+    private val _wishListItems = MutableStateFlow<List<WishListItem>>(emptyList())
+    val wishListItems: StateFlow<List<WishListItem>> = _wishListItems.asStateFlow()
 
-    var isLoading by mutableStateOf(false)
-        private set
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    var successMessage by mutableStateOf<String?>(null)
-        private set
+    private val _successMessage = MutableStateFlow<String?>(null)
+    val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
 
-    var errorMessage by mutableStateOf<String?>(null)
-        private set
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
     init {
         fetchWishListItems()
@@ -30,46 +30,51 @@ class WishListViewModel(
     fun fetchWishListItems() {
         viewModelScope.launch {
             try {
-                isLoading = true
-                errorMessage = null
-                wishListItems = repository.getWishListItems()
+                _isLoading.value = true
+                _errorMessage.value = null
+                _wishListItems.value = repository.getWishListItems()
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Failed to load wishlist"
+                _errorMessage.value = e.message ?: "Failed to load wishlist"
             } finally {
-                isLoading = false
+                _isLoading.value = false
             }
         }
     }
 
     fun addToWishList(item: WishListItem) {
-        wishListItems=wishListItems+item
+        if (_wishListItems.value.any { it.productId == item.productId }) return
+
+        _wishListItems.value = _wishListItems.value + item
+
         viewModelScope.launch {
             try {
                 repository.addToWishList(item)
-                fetchWishListItems()
-                successMessage = "Added to Wishlist"
+                _successMessage.value = "Added to Wishlist"
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Failed to add to wishlist"
+                _wishListItems.value = _wishListItems.value.filter { it.productId != item.productId }
+                _errorMessage.value = e.message ?: "Failed to add to wishlist"
             }
         }
     }
 
     fun removeFromWishList(item: WishListItem) {
-        val oldList=wishListItems
-        wishListItems=wishListItems.filter{it.productId!=item.productId}
+        val oldList = _wishListItems.value
+
+        _wishListItems.value = _wishListItems.value.filter { it.productId != item.productId }
+
         viewModelScope.launch {
             try {
                 repository.removeFromWishList(item)
-                successMessage = "Removed from Wishlist"
+                _successMessage.value = "Removed from Wishlist"
             } catch (e: Exception) {
-                wishListItems=oldList
-                errorMessage = e.message ?: "Failed to remove from wishlist"
+                _wishListItems.value = oldList
+                _errorMessage.value = e.message ?: "Failed to remove from wishlist"
             }
         }
     }
 
     fun clearMessage() {
-        successMessage = null
-        errorMessage = null
+        _successMessage.value = null
+        _errorMessage.value = null
     }
 }

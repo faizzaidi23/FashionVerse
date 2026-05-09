@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import com.example.fashionverse.Sections.ProductSection
 import com.example.fashionverse.ViewModels.HomeViewModel
 import com.example.fashionverse.WishList.WishListItem
 import com.example.fashionverse.WishList.WishListViewModel
+import com.example.fashionverse.WishList.WishListViewModelFactory
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -40,12 +42,13 @@ import androidx.compose.ui.graphics.Color
 fun HomeScreen(
     navController: NavController,
     viewModel: HomeViewModel = viewModel(),
-    wishListViewModel: WishListViewModel = viewModel(),
+    wishListViewModel: WishListViewModel,
     onProductClick: (String) -> Unit
 ) {
     val products by viewModel.products
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
+    val wishListItems by wishListViewModel.wishListItems.collectAsState()
 
     Scaffold(
         modifier = Modifier
@@ -234,8 +237,8 @@ fun HomeScreen(
                     items(products.size) { index ->
                         val product = products[index]
 
-                        val wishListItem=wishListViewModel.wishListItems.find{
-                            it.productId==product.id
+                        val wishListItem = wishListItems.find {
+                            it.productId == product.id
                         }
                         ProductSection(
                             title = product.title,

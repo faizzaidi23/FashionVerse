@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,12 +41,13 @@ import com.example.fashionverse.ui.theme.productFont
 fun SearchScreen(
     navController: NavController,
     viewModel: SearchViewModel = viewModel(),
-    wishListViewModel: WishListViewModel = viewModel()
+    wishListViewModel: WishListViewModel
 ) {
     val searchQuery by viewModel.searchQuery
     val filteredProducts by viewModel.filteredProducts
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
+    val wishListItems by wishListViewModel.wishListItems.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize().padding(top = 30.dp),
@@ -120,26 +122,33 @@ fun SearchScreen(
                     }
                 }
 
-                items(filteredProducts) { product ->
+                items(filteredProducts, key = { it.id }) { product ->
+                    val isInWishlist = wishListItems.any { it.productId == product.id }
+
                     ProductSection(
                         title = product.title,
                         price = product.price,
                         photos = product.photos,
                         productId = product.id,
-                        isInWishlist = wishListViewModel.wishListItems.any { it.productId == product.id },
+                        isInWishlist = isInWishlist,
                         onProductClick = {
                             navController.navigate("productDetail/${product.id}")
                         },
                         onAddToWishList = {
-                            wishListViewModel.addToWishList(
-                                WishListItem(
-                                    productId = product.id,
-                                    title = product.title,
-                                    price = product.price,
-                                    photo = product.photos.firstOrNull() ?: "",
-                                    brand = product.brand
+                            if (isInWishlist) {
+                                val item = wishListItems.find { it.productId == product.id }
+                                item?.let { wishListViewModel.removeFromWishList(it) }
+                            } else {
+                                wishListViewModel.addToWishList(
+                                    WishListItem(
+                                        productId = product.id,
+                                        title = product.title,
+                                        price = product.price,
+                                        photo = product.photos.firstOrNull() ?: "",
+                                        brand = product.brand
+                                    )
                                 )
-                            )
+                            }
                         }
                     )
                 }

@@ -1,11 +1,23 @@
 package com.example.fashionverse.sellerPart
 
+import android.content.Context
+import android.net.Uri
 import com.example.fashionverse.Order.Order
 import com.example.fashionverse.Order.OrderItem
 import com.example.fashionverse.data.Product
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.asRequestBody
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 class SellerRepository{
     private val firestore=FirebaseFirestore.getInstance()
@@ -126,9 +138,72 @@ class SellerRepository{
     // orderId is the document id in the top-level orders collection
     // newStatus can be "pending", "approved", "shipped", "delivered"
     suspend fun updateOrderStatus(orderId: String, newStatus: String) {
+        // read order to find the buyer so we can sync their copy too
+        val orderDoc = firestore.collection("orders")
+            .document(orderId)
+            .get()
+            .await()
+
+        val buyerUserId = orderDoc.getString("userId") ?: return
+
+        // update seller's top-level copy
         firestore.collection("orders")
             .document(orderId)
             .update("status", newStatus)
             .await()
+
+        // update buyer's copy so they see the status change
+        firestore.collection("users")
+            .document(buyerUserId)
+            .collection("orders")
+            .document(orderId)
+            .update("status", newStatus)
+            .await()
+    }
+
+    // upload a single image to Cloudinary (unsigned preset) and return its secure URL
+    suspend fun uploadProductImage(context: Context, imageUri: Uri): String = withContext(Dispatchers.IO) {
+        val tempFile = File.createTempFile("cloudinary_upload", ".jpg", context.cacheDir)
+        context.contentResolver.openInputStream(imageUri)?.use { input ->
+            tempFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        } ?: throw IllegalArgumentException("Could not read image")
+
+        val client = OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .build()
+
+        val requestBody = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("upload_preset", "product_images_preset")
+            .addFormDataPart(
+                "file",
+                tempFile.name,
+                tempFile.asRequestBody("image/*".toMediaTypeOrNull())
+            )
+            .build()
+
+        val request = Request.Builder()
+            .url("https://api.cloudinary.com/v1_1/dpf0r7gyz/image/upload")
+            .post(requestBody)
+            .build()
+
+        val response = client.newCall(request).execute()
+        val responseBody = response.body?.string()
+            ?: throw IllegalStateException("Empty response from Cloudinary")
+
+        if (!response.isSuccessful) {
+            throw IllegalStateException("Cloudinary upload failed: ${response.code}")
+        }
+
+        val json = JSONObject(responseBody)
+        val secureUrl = json.getString("secure_url")
+
+        tempFile.delete()
+
+        secureUrl
     }
 }

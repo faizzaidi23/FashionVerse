@@ -17,11 +17,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,30 +43,41 @@ import com.example.fashionverse.Order.orderViewModel
 import com.example.fashionverse.Order.orderViewModelFactory
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
+import com.example.fashionverse.profile.ProfileViewModel
 import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 @Composable
 fun CartScreen(
     navController: NavController,
     viewModel: cartViewModel = viewModel(factory = cartViewModelFactory()),
     orderViewModel: orderViewModel = viewModel(factory = orderViewModelFactory()),
-    sellerViewModel: SellerViewModel = viewModel()
+    sellerViewModel: SellerViewModel = viewModel(),
+    profileViewModel: ProfileViewModel = viewModel()
 ){
     val isSeller = sellerViewModel.isSeller.value
     val isSellerLoading = sellerViewModel.isLoading.value
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     LaunchedEffect(Unit) {
         sellerViewModel.checkIfSeller()
+        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        if (userId.isNotEmpty()) {
+            profileViewModel.loadProfile(userId)
+        }
     }
 
     Scaffold(
         modifier = Modifier.fillMaxSize().padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) }
+        bottomBar = { BottomBar(navController = navController) },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { internalpadding ->
 
         when {
@@ -202,27 +217,34 @@ fun CartScreen(
 
                             Button(
                                 onClick = {
-                                    val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
-                                    val order = Order(
-                                        userId = userId,
-                                        items = viewModel.cartItems.map { cartItem ->
-                                            OrderItem(
-                                                productId = cartItem.productId,
-                                                title = cartItem.title,
-                                                price = cartItem.price,
-                                                photo = cartItem.photo,
-                                                brand = cartItem.brand,
-                                                selectedSize = cartItem.selectedSize,
-                                                selectedColor = cartItem.selectedColor,
-                                                quantity = cartItem.quantity
-                                            )
-                                        },
-                                        totalAmount = viewModel.totalPrice,
-                                        status = "pending",
-                                        createdAt = System.currentTimeMillis()
-                                    )
-                                    orderViewModel.placeOrder(order)
-                                    navController.navigate("orderScreen")
+                                    val profile = profileViewModel.userProfile
+                                    if (profile.name.isBlank() || profile.phone.isBlank() || profile.address.isBlank()) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar("Please complete your profile (name, phone, address) before ordering")
+                                        }
+                                    } else {
+                                        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+                                        val order = Order(
+                                            userId = userId,
+                                            items = viewModel.cartItems.map { cartItem ->
+                                                OrderItem(
+                                                    productId = cartItem.productId,
+                                                    title = cartItem.title,
+                                                    price = cartItem.price,
+                                                    photo = cartItem.photo,
+                                                    brand = cartItem.brand,
+                                                    selectedSize = cartItem.selectedSize,
+                                                    selectedColor = cartItem.selectedColor,
+                                                    quantity = cartItem.quantity
+                                                )
+                                            },
+                                            totalAmount = viewModel.totalPrice,
+                                            status = "pending",
+                                            createdAt = System.currentTimeMillis()
+                                        )
+                                        orderViewModel.placeOrder(order)
+                                        navController.navigate("orderScreen")
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth().height(56.dp),
                                 shape = RoundedCornerShape(28.dp),

@@ -1,5 +1,7 @@
 package com.example.fashionverse.sellerPart
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -34,6 +36,8 @@ class SellerViewModel(
     private val _errorMessage = mutableStateOf<String?>(null)
     val errorMessage:State<String?> = _errorMessage
 
+    private val _uploadingImages = mutableStateOf(false)
+    val uploadingImages: State<Boolean> = _uploadingImages
 
     // call this when the app starts up or when the profile screen opens up
     //it checks if the current user is the seller or not
@@ -136,6 +140,31 @@ class SellerViewModel(
                 _errorMessage.value = e.message ?: "Failed to update order status"
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    fun uploadImagesAndGetUrls(
+        context: Context,
+        uris: List<Uri>,
+        onSuccess: (List<String>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                _uploadingImages.value = true
+                _errorMessage.value = null
+
+                val urls = uris.map { uri ->
+                    repository.uploadProductImage(context, uri)
+                }
+
+                _uploadingImages.value = false
+                onSuccess(urls)
+            } catch (e: Exception) {
+                _uploadingImages.value = false
+                _errorMessage.value = e.message ?: "Failed to upload images"
+                onError(_errorMessage.value!!)
             }
         }
     }

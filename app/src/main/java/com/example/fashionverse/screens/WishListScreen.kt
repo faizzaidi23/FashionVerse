@@ -18,6 +18,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,26 +32,32 @@ import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.WishList.WishListSection
 import com.example.fashionverse.WishList.WishListViewModel
+import com.example.fashionverse.WishList.WishListViewModelFactory
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 
 @Composable
 fun WishListScreen(
     navController: NavController,
-    viewModel: WishListViewModel = viewModel()
+    viewModel: WishListViewModel
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(viewModel.successMessage) {
-        viewModel.successMessage?.let {
+    val wishListItems by viewModel.wishListItems.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val successMessage by viewModel.successMessage.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+
+    LaunchedEffect(successMessage) {
+        successMessage?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearMessage()
         }
     }
 
-    LaunchedEffect(viewModel.errorMessage) {
-        viewModel.errorMessage?.let {
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearMessage()
         }
@@ -66,7 +74,7 @@ fun WishListScreen(
     ) { internalPadding ->
 
         when {
-            viewModel.isLoading -> {
+            isLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -77,7 +85,7 @@ fun WishListScreen(
                 }
             }
 
-            viewModel.wishListItems.isEmpty() -> {
+            wishListItems.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -120,7 +128,7 @@ fun WishListScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(viewModel.wishListItems) { wishListItem ->
+                    items(wishListItems, key = { it.productId }) { wishListItem ->
                         WishListSection(
                             wishListItem = wishListItem,
                             onRemove = { viewModel.removeFromWishList(it) },

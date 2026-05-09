@@ -1,5 +1,9 @@
 package com.example.fashionverse.sellerPart
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +15,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,15 +55,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import com.example.fashionverse.data.Product
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
+import java.io.File
 
 /*
 This screen serves two purposes:
@@ -88,6 +106,9 @@ fun AddEditProductScreen(
     var categoryInput by remember { mutableStateOf("") }
     var careInput by remember { mutableStateOf("") }
 
+    // Holds URIs of images picked from camera or gallery (not yet uploaded)
+    var selectedImageUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+
     // Multi-select state for dialogs
     var showSizesDialog by remember { mutableStateOf(false) }
     var showColorsDialog by remember { mutableStateOf(false) }
@@ -97,9 +118,21 @@ fun AddEditProductScreen(
     var selectedColors by remember { mutableStateOf(setOf<String>()) }
     var selectedCategories by remember { mutableStateOf(setOf<String>()) }
 
+    // Validation states
+    var sizesError by remember { mutableStateOf(false) }
+    var colorsError by remember { mutableStateOf(false) }
+
     // Predefined options
     val sizeOptions = listOf("XS", "S", "M", "L", "XL", "XXL")
-    val colorOptions = listOf("Red", "Blue", "Green", "Black", "White", "Yellow", "Pink", "Purple", "Orange", "Gray")
+    val colorOptions = listOf(
+        "Black", "White", "Gray", "Navy", "Beige", "Khaki", "Cream",
+        "Red", "Burgundy", "Maroon", "Coral", "Salmon",
+        "Blue", "Navy Blue", "Royal Blue", "Sky Blue", "Turquoise", "Teal",
+        "Green", "Olive", "Mint", "Emerald", "Forest Green",
+        "Yellow", "Mustard", "Gold", "Orange", "Peach", "Tan",
+        "Pink", "Magenta", "Lavender", "Purple", "Violet", "Plum",
+        "Brown", "Chocolate", "Bronze", "Copper", "Silver", "Rose Gold"
+    )
     val categoryOptions = listOf("Tops", "Bottoms", "Dresses", "Outerwear", "Accessories", "Shoes", "Formal", "Casual")
 
     // if we are in EDIT mode, find the product and pre-fill the form fields
@@ -211,30 +244,60 @@ fun AddEditProductScreen(
                     }
                 }
 
-                // photos, sizes, colors, categories — comma separated
+                // photos, sizes, colors, categories
                 item {
                     FormCard(title = "DETAILS") {
+                        ProductImagePicker(
+                            selectedUris = selectedImageUris,
+                            onAddImages = { uris ->
+                                selectedImageUris = selectedImageUris + uris
+                            },
+                            onRemoveImage = { uri ->
+                                selectedImageUris = selectedImageUris - uri
+                            },
+                            enabled = !viewModel.uploadingImages.value
+                        )
+
+                        // Keep text input as fallback for extra/manual URLs
                         FormField(
-                            label = "Photo URLs (comma separated)",
+                            label = "Extra Photo URLs (comma separated, optional)",
                             value = photosInput,
                             onValueChange = { photosInput = it },
                             singleLine = false,
                             minLines = 2
                         )
                         MultiSelectField(
-                            label = "Sizes",
+                            label = "Sizes *",
                             selectedItems = sizesInput.split(",").map { it.trim() }.toSet(),
                             onClick = {
+                                sizesError = false
                                 showSizesDialog = true
                             }
                         )
+                        if (sizesError) {
+                            Text(
+                                text = "Please select at least one size",
+                                color = Color.Red,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+                            )
+                        }
                         MultiSelectField(
-                            label = "Colors",
+                            label = "Colors *",
                             selectedItems = colorsInput.split(",").map { it.trim() }.toSet(),
                             onClick = {
+                                colorsError = false
                                 showColorsDialog = true
                             }
                         )
+                        if (colorsError) {
+                            Text(
+                                text = "Please select at least one color",
+                                color = Color.Red,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+                            )
+                        }
                         MultiSelectField(
                             label = "Categories",
                             selectedItems = categoryInput.split(",").map { it.trim() }.toSet(),
@@ -298,11 +361,17 @@ fun AddEditProductScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = {
-                            // convert comma-separated strings back to lists, trim spaces
-                            val photosList = photosInput
-                                .split(",")
-                                .map { it.trim() }
-                                .filter { it.isNotEmpty() }
+                            val context = LocalContext.current
+                            if (viewModel.uploadingImages.value) return@Button
+
+                            if (selectedSizes.isEmpty()) {
+                                sizesError = true
+                                return@Button
+                            }
+                            if (selectedColors.isEmpty()) {
+                                colorsError = true
+                                return@Button
+                            }
 
                             val sizesList = sizesInput
                                 .split(",")
@@ -324,28 +393,51 @@ fun AddEditProductScreen(
                                 .map { it.trim() }
                                 .filter { it.isNotEmpty() }
 
-                            val product = Product(
-                                id = productId ?: "",         // empty string for new product (Firestore will generate id)
-                                title = title.trim(),
-                                description = description.trim(),
-                                price = price.trim().toIntOrNull() ?: 0,
-                                photos = photosList,
-                                sizes = sizesList,
-                                colors = colorsList,
-                                brand = brand.trim(),
-                                category = categoryList,
-                                inStock = inStock,
-                                dimensions = dimensions.trim().ifEmpty { null },
-                                material = material.trim().ifEmpty { null },
-                                careInstructions = careList.ifEmpty { null }
-                            )
+                            val extraUrls = photosInput
+                                .split(",")
+                                .map { it.trim() }
+                                .filter { it.isNotEmpty() }
 
-                            if (productId != null) {
-                                // EDIT mode — update existing document
-                                viewModel.updateProduct(product)
+                            val buildProduct: (List<String>) -> Product = { imageUrls ->
+                                Product(
+                                    id = productId ?: "",
+                                    title = title.trim(),
+                                    description = description.trim(),
+                                    price = price.trim().toIntOrNull() ?: 0,
+                                    photos = imageUrls,
+                                    sizes = sizesList,
+                                    colors = colorsList,
+                                    brand = brand.trim(),
+                                    category = categoryList,
+                                    inStock = inStock,
+                                    dimensions = dimensions.trim().ifEmpty { null },
+                                    material = material.trim().ifEmpty { null },
+                                    careInstructions = careList.ifEmpty { null }
+                                )
+                            }
+
+                            if (selectedImageUris.isNotEmpty()) {
+                                viewModel.uploadImagesAndGetUrls(
+                                    context = context,
+                                    uris = selectedImageUris,
+                                    onSuccess = { uploadedUrls ->
+                                        val allPhotos = uploadedUrls + extraUrls
+                                        val product = buildProduct(allPhotos)
+                                        if (productId != null) {
+                                            viewModel.updateProduct(product)
+                                        } else {
+                                            viewModel.addProduct(product)
+                                        }
+                                    },
+                                    onError = { }
+                                )
                             } else {
-                                // ADD mode — create new document
-                                viewModel.addProduct(product)
+                                val product = buildProduct(extraUrls)
+                                if (productId != null) {
+                                    viewModel.updateProduct(product)
+                                } else {
+                                    viewModel.addProduct(product)
+                                }
                             }
                         },
                         modifier = Modifier
@@ -357,11 +449,19 @@ fun AddEditProductScreen(
                             contentColor = Color.White
                         )
                     ) {
-                        Text(
-                            text = if (productId != null) "UPDATE PRODUCT" else "ADD PRODUCT",
-                            fontSize = 14.sp,
-                            letterSpacing = 1.sp
-                        )
+                        if (viewModel.uploadingImages.value) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text(
+                                text = if (productId != null) "UPDATE PRODUCT" else "ADD PRODUCT",
+                                fontSize = 14.sp,
+                                letterSpacing = 1.sp
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -639,4 +739,152 @@ fun MultiSelectField(
             Text("▼", fontSize = 12.sp, color = Color.Gray)
         }
     )
+}
+
+@Composable
+fun ProductImagePicker(
+    selectedUris: List<Uri>,
+    onAddImages: (List<Uri>) -> Unit,
+    onRemoveImage: (Uri) -> Unit,
+    enabled: Boolean = true
+) {
+    val context = LocalContext.current
+    var showPickerDialog by remember { mutableStateOf(false) }
+
+    // Gallery launcher (allows multiple images)
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetMultipleContents()
+    ) { uris: List<Uri>? ->
+        uris?.let { onAddImages(it) }
+    }
+
+    // Camera launcher
+    var cameraUri by remember { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            cameraUri?.let { onAddImages(listOf(it)) }
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "PRODUCT IMAGES",
+            fontSize = 11.sp,
+            letterSpacing = 1.sp,
+            color = Color.Gray,
+            fontWeight = FontWeight.Medium
+        )
+
+        // Horizontal preview of selected images
+        if (selectedUris.isNotEmpty()) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(selectedUris) { uri ->
+                    Box {
+                        Card(
+                            modifier = Modifier.size(80.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Image(
+                                painter = rememberAsyncImagePainter(uri),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                        // Remove button
+                        Surface(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .align(Alignment.TopEnd),
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.Black.copy(alpha = 0.7f)
+                        ) {
+                            IconButton(
+                                onClick = { onRemoveImage(uri) },
+                                modifier = Modifier.size(20.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Add images button
+        Button(
+            onClick = { showPickerDialog = true },
+            enabled = enabled,
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
+        ) {
+            Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (selectedUris.isEmpty()) "Add Photos" else "Add More Photos (${selectedUris.size})",
+                fontSize = 13.sp
+            )
+        }
+    }
+
+    // Picker dialog: Camera or Gallery
+    if (showPickerDialog) {
+        AlertDialog(
+            onDismissRequest = { showPickerDialog = false },
+            title = { Text("Add Product Image") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            showPickerDialog = false
+                            val file = File(context.cacheDir, "camera_${System.currentTimeMillis()}.jpg")
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.provider",
+                                file
+                            )
+                            cameraUri = uri
+                            cameraLauncher.launch(uri)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    ) {
+                        Text("Take Photo", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            showPickerDialog = false
+                            galleryLauncher.launch("image/*")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF444444))
+                    ) {
+                        Text("Choose from Gallery", color = Color.White)
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showPickerDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }

@@ -16,6 +16,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,7 @@ fun ProductDetailScreen(
     productId: String,
     viewModel: ProductDetailViewModel = viewModel(),
     cartViewModel: cartViewModel = viewModel(factory = cartViewModelFactory()),
-    wishListViewModel: WishListViewModel = viewModel(),
+    wishListViewModel: WishListViewModel,
     sellerViewModel: SellerViewModel = viewModel()
 ) {
     LaunchedEffect(productId) {
@@ -60,6 +61,11 @@ fun ProductDetailScreen(
     val isLoading by viewModel.isLoading
     val errorMessage by viewModel.errorMessage
     val isSeller by sellerViewModel.isSeller
+    val wishListItems by wishListViewModel.wishListItems.collectAsState()
+
+    // collect wishlist messages into Compose state
+    val wishListSuccess by wishListViewModel.successMessage.collectAsState()
+    val wishListError by wishListViewModel.errorMessage.collectAsState()
 
     var selectedSize by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf("") }
@@ -84,6 +90,7 @@ fun ProductDetailScreen(
             it = the actual non null string value
             */
 
+            // showSnackbar is a suspend function so this is safe inside LaunchedEffect
             snackbarHostState.showSnackbar(it)
             cartViewModel.clearMessage()
         }
@@ -96,16 +103,16 @@ fun ProductDetailScreen(
         }
     }
 
-    // wishlist snackbar messages — same pattern as cart
-    LaunchedEffect(wishListViewModel.successMessage) {
-        wishListViewModel.successMessage?.let {
+    // wishlist snackbar messages — collect StateFlow values and react to them
+    LaunchedEffect(wishListSuccess) {
+        wishListSuccess?.let {
             snackbarHostState.showSnackbar(it)
             wishListViewModel.clearMessage()
         }
     }
 
-    LaunchedEffect(wishListViewModel.errorMessage) {
-        wishListViewModel.errorMessage?.let {
+    LaunchedEffect(wishListError) {
+        wishListError?.let {
             snackbarHostState.showSnackbar(it)
             wishListViewModel.clearMessage()
         }
@@ -210,7 +217,7 @@ fun ProductDetailScreen(
                                         title=currentProduct.title,
                                         price=currentProduct.price,
                                         photo=currentProduct.photos.firstOrNull()?:"",
-                                        brand=currentProduct.brand,
+                                        brand = currentProduct.brand,
                                         selectedSize=selectedSize,
                                         selectedColor = selectedColor,
                                         quantity = 1
@@ -218,15 +225,22 @@ fun ProductDetailScreen(
                                 )
                             },
                             onAddToWishList = {
-                                wishListViewModel.addToWishList(
-                                    WishListItem(
-                                        productId = currentProduct.id,
-                                        title = currentProduct.title,
-                                        price = currentProduct.price,
-                                        photo = currentProduct.photos.firstOrNull() ?: "",
-                                        brand = currentProduct.brand
+                                val wishListItem = wishListItems.find {
+                                    it.productId == currentProduct.id
+                                }
+                                if (wishListItem != null) {
+                                    wishListViewModel.removeFromWishList(wishListItem)
+                                } else {
+                                    wishListViewModel.addToWishList(
+                                        WishListItem(
+                                            productId = currentProduct.id,
+                                            title = currentProduct.title,
+                                            price = currentProduct.price,
+                                            photo = currentProduct.photos.firstOrNull() ?: "",
+                                            brand = currentProduct.brand
+                                        )
                                     )
-                                )
+                                }
                             }
                         )
                     }

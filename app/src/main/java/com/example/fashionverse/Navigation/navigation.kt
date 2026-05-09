@@ -12,6 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.fashionverse.Order.OrderScreen
+import com.example.fashionverse.WishList.WishListViewModel
+import com.example.fashionverse.WishList.WishListViewModelFactory
 import com.example.fashionverse.authentication.AuthState
 import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
@@ -35,6 +37,7 @@ fun AuthNavigation(){
     val navController: NavHostController= rememberNavController()
 
     val viewModel: AuthViewModel =viewModel(factory = AuthViewModelFactory())
+    val wishListViewModel: WishListViewModel = viewModel(factory = WishListViewModelFactory())
 
     //observing authentication state to handle the navigation
     val authState by viewModel.authState.collectAsState()
@@ -89,11 +92,15 @@ fun AuthNavigation(){
         composable(BottomNavItem.Home.route){
             HomeScreen(
                 navController = navController,
+                wishListViewModel = wishListViewModel,
                 onProductClick = {productId->navController.navigate("productDetail/$productId")}
             )
         }
         composable(BottomNavItem.Search.route){
-            SearchScreen(navController = navController)
+            SearchScreen(
+                navController = navController,
+                wishListViewModel = wishListViewModel
+            )
         }
         composable(BottomNavItem.Cart.route){
             CartScreen(
@@ -108,7 +115,11 @@ fun AuthNavigation(){
             arguments = listOf(navArgument("productId"){type=NavType.StringType})
         ) { backStackEntry->
             val productId=backStackEntry.arguments?.getString("productId")?:""
-            ProductDetailScreen(navController = navController,productId=productId)
+            ProductDetailScreen(
+                navController = navController,
+                productId = productId,
+                wishListViewModel = wishListViewModel
+            )
         }
 
         composable(
@@ -117,7 +128,10 @@ fun AuthNavigation(){
             OrderScreen(navController = navController)
         }
         composable("wishList") {
-            WishListScreen(navController = navController)
+            WishListScreen(
+                navController = navController,
+                viewModel = wishListViewModel
+            )
         }
 
         // seller dashboard — shows all products with edit/delete

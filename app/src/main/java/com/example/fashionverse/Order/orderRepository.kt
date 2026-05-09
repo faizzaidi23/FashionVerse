@@ -15,6 +15,17 @@ class orderRepository{
     suspend fun placeOrder(order: Order){
         val userId=auth.currentUser?.uid?:return
 
+        // fetch buyer profile so seller can see name/phone/address
+        val profileDoc = firestore.collection("users")
+            .document(userId)
+            .collection("profile")
+            .document("data")
+            .get()
+            .await()
+
+        val buyerName = profileDoc.getString("name") ?: order.buyerName
+        val buyerPhone = profileDoc.getString("phone") ?: order.buyerPhone
+        val buyerAddress = profileDoc.getString("address") ?: order.buyerAddress
 
         /*
         FireStore can automatically serialize a simple data class like CartItem because all its
@@ -29,11 +40,17 @@ class orderRepository{
         FireStore cannot automatically serialize a list of custom data classes. It does not know how to convert
         List<OrderItem> into FireStore format by itself
         */
+
+        // generate single order ID used for both buyer and seller copies
+        val orderDocRef = firestore.collection("orders").document()
+        val orderId = orderDocRef.id
+
         val orderMap=hashMapOf(
-            "userId" to order.userId,
-            "buyerName" to order.buyerName,
-            "buyerPhone" to order.buyerPhone,
-            "buyerAddress" to order.buyerAddress,
+            "orderId" to orderId,
+            "userId" to userId,
+            "buyerName" to buyerName,
+            "buyerPhone" to buyerPhone,
+            "buyerAddress" to buyerAddress,
             "items" to order.items.map{item->
                 hashMapOf(
                     "productId" to item.productId,
@@ -51,17 +68,16 @@ class orderRepository{
             "createdAt" to order.createdAt
         )
 
-        //writing to buyer's own subcollection -- buyer sees their orders
+        // writing to buyer's own subcollection with SAME orderId
         firestore.collection("users")
             .document(userId)
             .collection("orders")
-            .add(orderMap)
+            .document(orderId)
+            .set(orderMap)
             .await()
 
-        //this is for the top-level orders collection- seller sees all the orders
-        firestore.collection("orders")
-            .add(orderMap)
-            .await()
+        // writing to top-level orders collection with SAME orderId
+        orderDocRef.set(orderMap).await()
     }
 
 
@@ -113,6 +129,9 @@ class orderRepository{
             val order=Order(
                 id=doc.id,
                 userId=doc.getString("userId") ?:"",
+                buyerName=doc.getString("buyerName") ?: "",
+                buyerPhone=doc.getString("buyerPhone") ?: "",
+                buyerAddress=doc.getString("buyerAddress") ?: "",
                 items=orderItems,
                 totalAmount = (doc.getLong("totalAmount") ?:0).toInt(),
                 status=doc.getString("status")?:"Pending",

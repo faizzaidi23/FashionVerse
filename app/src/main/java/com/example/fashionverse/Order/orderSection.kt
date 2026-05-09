@@ -60,6 +60,7 @@ fun OrderSection(order: Order){
                     fontSize = 12.sp,
                     color = when (order.status) {
                         "pending" -> Color(0xFFFFA500)
+                        "approved" -> Color(0xFF9C27B0)
                         "shipped" -> Color(0xFF2196F3)
                         "delivered" -> Color(0xFF22AA22)
                         else -> Color.Gray
