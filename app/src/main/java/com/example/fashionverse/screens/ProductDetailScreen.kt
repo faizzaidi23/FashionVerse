@@ -172,6 +172,7 @@ fun ProductDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(internalPadding)
+                        .padding(bottom = 16.dp)
                 ) {
                     item {
                         ProductImageCarouselSection(photos = currentProduct.photos)
@@ -210,6 +211,7 @@ fun ProductDetailScreen(
                             selectedSize = selectedSize,
                             selectedColor = selectedColor,
                             isSeller = isSeller,
+                            isInWishlist = wishListItems.any { it.productId == currentProduct.id },
                             onAddToCart = {
                                 cartViewModel.addToCart(
                                     CartItem(
@@ -220,7 +222,8 @@ fun ProductDetailScreen(
                                         brand = currentProduct.brand,
                                         selectedSize=selectedSize,
                                         selectedColor = selectedColor,
-                                        quantity = 1
+                                        quantity = 1,
+                                        addedAt = System.currentTimeMillis()
                                     )
                                 )
                             },

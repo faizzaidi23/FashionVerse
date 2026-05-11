@@ -11,5 +11,6 @@ data class CartItem(
     val brand: String = "",
     val selectedSize: String = "",
     val selectedColor: String = "",
-    val quantity: Int = 1
+    val quantity: Int = 1,
+    val addedAt: Long = System.currentTimeMillis()
 )

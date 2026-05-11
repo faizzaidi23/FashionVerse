@@ -1,5 +1,6 @@
 package com.example.fashionverse.productDetailScreenSections
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fashionverse.data.Product
@@ -40,7 +42,7 @@ fun ProductDescriptionAccordionSection(product: Product) {
             .padding(horizontal = 20.dp)
     ) {
         // Description
-        HorizontalDivider(color = Color(0xFFCCCCCC), thickness = 1.dp)
+        HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
         AccordionItem(
             title = "DESCRIPTION",
             isExpanded = showDescription,
@@ -57,7 +59,7 @@ fun ProductDescriptionAccordionSection(product: Product) {
 
         // Material & Fit
         if (!product.material.isNullOrEmpty()) {
-            HorizontalDivider(color = Color(0xFFCCCCCC), thickness = 1.dp)
+            HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
             AccordionItem(
                 title = "MATERIAL & FIT",
                 isExpanded = showMaterial,
@@ -83,7 +85,7 @@ fun ProductDescriptionAccordionSection(product: Product) {
 
         // Care Instructions
         if (!product.careInstructions.isNullOrEmpty()) {
-            HorizontalDivider(color = Color(0xFFCCCCCC), thickness = 1.dp)
+            HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
             AccordionItem(
                 title = "CARE INSTRUCTIONS",
                 isExpanded = showCare,
@@ -112,7 +114,7 @@ fun ProductDescriptionAccordionSection(product: Product) {
             }
         }
 
-        HorizontalDivider(color = Color(0xFFCCCCCC), thickness = 1.dp)
+        HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
     }
 }
 
@@ -132,14 +134,20 @@ private fun AccordionItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, fontSize = 14.sp, letterSpacing = 0.5.sp)
+            Text(
+                text = title,
+                fontSize = 14.sp,
+                letterSpacing = 0.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.Black
+            )
             Icon(
                 imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = if (isExpanded) "Collapse" else "Expand",
                 modifier = Modifier.size(20.dp)
             )
         }
-        if (isExpanded) {
+        AnimatedVisibility(visible = isExpanded) {
             content()
         }
     }

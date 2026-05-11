@@ -32,7 +32,7 @@ class orderViewModel(
         viewModelScope.launch {
             isLoading=true
             try{
-                orders=repository.getOrders()
+                orders=repository.getOrders().sortedByDescending { it.createdAt }
             }catch(e:Exception){
                 errorMessage="Failed to load orders.Try again"
             }finally {

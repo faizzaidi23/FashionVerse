@@ -16,6 +16,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +70,14 @@ fun OrderSection(order: Order){
                     }
                 )
             }
+
+            Spacer(modifier=Modifier.height(4.dp))
+
+            Text(
+                text = SimpleDateFormat("MMM dd, yyyy • HH:mm", Locale.getDefault()).format(Date(order.createdAt)),
+                fontSize = 11.sp,
+                color = Color(0xFF999999)
+            )
 
             Spacer(modifier=Modifier.height(8.dp))
 

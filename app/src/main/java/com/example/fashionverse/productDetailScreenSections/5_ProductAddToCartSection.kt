@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,7 +34,8 @@ fun ProductAddToCartSection(
     selectedColor: String,
     onAddToCart: () -> Unit,
     onAddToWishList: () -> Unit,
-    isSeller: Boolean = false
+    isSeller: Boolean = false,
+    isInWishlist: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -52,9 +54,9 @@ fun ProductAddToCartSection(
         ) {
             IconButton(onClick = onAddToWishList) {
                 Icon(
-                    imageVector = Icons.Default.FavoriteBorder,
+                    imageVector = if (isInWishlist) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     contentDescription = "Add to Wishlist",
-                    tint = Color.Black,
+                    tint = if (isInWishlist) Color(0xFFE91E63) else Color.Black,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -94,15 +96,16 @@ fun ProductAddToCartSection(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black,
                     contentColor = Color.White,
-                    disabledContainerColor = Color.Black.copy(alpha = 0.4f),
-                    disabledContentColor = Color.White.copy(alpha = 0.4f)
+                    disabledContainerColor = Color(0xFFEEEEEE),
+                    disabledContentColor = Color.Gray
                 ),
                 enabled = product.inStock && selectedSize.isNotEmpty() && selectedColor.isNotEmpty()
             ) {
                 Text(
                     text = if (product.inStock) "ADD TO CART" else "OUT OF STOCK",
                     fontSize = 14.sp,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

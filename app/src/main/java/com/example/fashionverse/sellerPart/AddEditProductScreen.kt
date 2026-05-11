@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,7 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.AlertDialog
@@ -67,7 +68,6 @@ import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.fashionverse.data.Product
 import com.example.fashionverse.ui.theme.homeScreenHeader
-import com.example.fashionverse.ui.theme.productFont
 import java.io.File
 
 /*
@@ -121,6 +121,9 @@ fun AddEditProductScreen(
     // Validation states
     var sizesError by remember { mutableStateOf(false) }
     var colorsError by remember { mutableStateOf(false) }
+
+    // Get context at composable level for use in onClick lambda
+    val context = LocalContext.current
 
     // Predefined options
     val sizeOptions = listOf("XS", "S", "M", "L", "XL", "XXL")
@@ -340,7 +343,7 @@ fun AddEditProductScreen(
                             Text(
                                 text = "In Stock",
                                 fontSize = 14.sp,
-                                color = productFont
+                                color = Color.Black
                             )
                             Switch(
                                 checked = inStock,
@@ -361,7 +364,6 @@ fun AddEditProductScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = {
-                            val context = LocalContext.current
                             if (viewModel.uploadingImages.value) return@Button
 
                             if (selectedSizes.isEmpty()) {
@@ -557,11 +559,11 @@ fun FormCard(
     title: String,
     content: @Composable () -> Unit
 ) {
-    androidx.compose.material3.Card(
+    Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -628,7 +630,7 @@ fun AddEditHeader(
         ) {
             IconButton(onClick = onBackClick) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
                     tint = Color.Black
                 )
@@ -637,7 +639,7 @@ fun AddEditHeader(
                 text = if (isEditMode) "Edit Product" else "Add Product",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
-                color = productFont,
+                color = Color.Black,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -658,12 +660,13 @@ fun MultiSelectDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(max = 400.dp)
                     .padding(8.dp)
             ) {
-                options.forEach { option ->
+                items(options) { option ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -716,29 +719,33 @@ fun MultiSelectField(
     onClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    OutlinedTextField(
-        value = selectedItems.joinToString(", "),
-        onValueChange = {},
-        label = { Text(label) },
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        readOnly = true,
-        enabled = enabled,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color.Black,
-            unfocusedBorderColor = Color(0xFFCCCCCC),
-            focusedLabelColor = Color.Black,
-            unfocusedLabelColor = Color.Gray,
-            disabledTextColor = Color.Black,
-            disabledBorderColor = Color(0xFFCCCCCC),
-            disabledLabelColor = Color.Gray
-        ),
-        trailingIcon = {
-            Text("▼", fontSize = 12.sp, color = Color.Gray)
-        }
-    )
+            .clickable(enabled = enabled) { onClick() }
+    ) {
+        OutlinedTextField(
+            value = selectedItems.joinToString(", "),
+            onValueChange = {},
+            label = { Text(label) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            readOnly = true,
+            enabled = false,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color(0xFFCCCCCC),
+                focusedLabelColor = Color.Black,
+                unfocusedLabelColor = Color.Gray,
+                disabledTextColor = Color.Black,
+                disabledBorderColor = Color(0xFFCCCCCC),
+                disabledLabelColor = Color.Gray
+            ),
+            trailingIcon = {
+                Text("▼", fontSize = 12.sp, color = Color.Gray)
+            }
+        )
+    }
 }
 
 @Composable

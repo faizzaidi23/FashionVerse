@@ -50,7 +50,6 @@ import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.data.Product
 import com.example.fashionverse.ui.theme.homeScreenHeader
-import com.example.fashionverse.ui.theme.productFont
 
 @Composable
 fun SellerDashboardScreen(
@@ -133,7 +132,7 @@ fun SellerDashboardScreen(
                     Text(
                         text = "No Products Yet",
                         fontSize = 16.sp,
-                        color = productFont,
+                        color = Color.Black,
                         letterSpacing = 0.5.sp
                     )
                 }
@@ -240,7 +239,7 @@ fun SellerProductCard(
                     text = product.title,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = productFont,
+                    color = Color.Black,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -253,7 +252,7 @@ fun SellerProductCard(
                     text = "$ ${product.price}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = productFont
+                    color = Color.Black
                 )
                 Text(
                     text = if (product.inStock) "In Stock" else "Out of Stock",

@@ -25,6 +25,7 @@ import com.example.fashionverse.screens.HomeScreen
 import com.example.fashionverse.screens.OnboardingScreen
 import com.example.fashionverse.screens.ProductDetailScreen
 import com.example.fashionverse.screens.ProfileScreen
+import com.example.fashionverse.screens.NotificationsScreen
 import com.example.fashionverse.screens.SearchScreen
 import com.example.fashionverse.screens.WishListScreen
 import com.example.fashionverse.sellerPart.AddEditProductScreen
@@ -132,6 +133,11 @@ fun AuthNavigation(){
                 navController = navController,
                 viewModel = wishListViewModel
             )
+        }
+
+        // notifications — shows order status updates for buyer
+        composable("notifications") {
+            NotificationsScreen(navController = navController)
         }
 
         // seller dashboard — shows all products with edit/delete

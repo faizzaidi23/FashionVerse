@@ -159,6 +159,33 @@ class SellerRepository{
             .document(orderId)
             .update("status", newStatus)
             .await()
+
+        // create notification for buyer
+        val title = when (newStatus) {
+            "approved" -> "Order Approved"
+            "shipped" -> "Order Shipped"
+            "delivered" -> "Order Delivered"
+            else -> "Order Updated"
+        }
+        val message = when (newStatus) {
+            "approved" -> "Your order #$orderId has been approved."
+            "shipped" -> "Your order #$orderId has been shipped."
+            "delivered" -> "Your order #$orderId has been delivered."
+            else -> "Your order #$orderId status is now $newStatus."
+        }
+        val notification = hashMapOf(
+            "userId" to buyerUserId,
+            "title" to title,
+            "message" to message,
+            "orderId" to orderId,
+            "read" to false,
+            "createdAt" to System.currentTimeMillis()
+        )
+        firestore.collection("notifications")
+            .document(buyerUserId)
+            .collection("items")
+            .add(notification)
+            .await()
     }
 
     // upload a single image to Cloudinary (unsigned preset) and return its secure URL

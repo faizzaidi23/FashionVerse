@@ -18,6 +18,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import coil.compose.AsyncImage
 import com.example.fashionverse.ui.theme.productFont
 
@@ -107,6 +110,14 @@ fun CartSection(
                         color = Color.Gray
                     )
                 }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Added: ${SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault()).format(Date(cartItem.addedAt))}",
+                    fontSize = 11.sp,
+                    color = Color(0xFF999999)
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 

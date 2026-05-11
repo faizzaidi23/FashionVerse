@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,35 +27,47 @@ import coil.compose.AsyncImage
 fun ProductImageCarouselSection(photos:List<String>){
     val pagerState= rememberPagerState(pageCount={photos.size})
 
-    Box(
-        modifier=Modifier.fillMaxWidth().height(400.dp)
-    ){
-        HorizontalPager(
-            state=pagerState,
-            modifier=Modifier.fillMaxSize()
-        ){
-            page->
-            AsyncImage(
-                model=photos[page],
-                contentDescription = null,
-                modifier=Modifier.fillMaxSize(),
-                contentScale=ContentScale.Fit
-            )
-        }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 4.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(400.dp)
+            .padding(horizontal = 16.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(16.dp))
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                AsyncImage(
+                    model = photos[page],
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
-        if(photos.size>1){
-            Row(modifier=Modifier.align(Alignment.BottomCenter).padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ){
-                repeat(photos.size){index->
-                    Box(
-                        modifier=Modifier.size(if(pagerState.currentPage==index)10.dp else 7.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if(pagerState.currentPage==index)Color.Black
-                                else Color.Black.copy(alpha=0.3f)
-                            )
-                    )
+            if (photos.size > 1) {
+                Row(
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    repeat(photos.size) { index ->
+                        Box(
+                            modifier = Modifier
+                                .size(if (pagerState.currentPage == index) 10.dp else 7.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (pagerState.currentPage == index) Color.Black
+                                    else Color.Black.copy(alpha = 0.3f)
+                                )
+                        )
+                    }
                 }
             }
         }

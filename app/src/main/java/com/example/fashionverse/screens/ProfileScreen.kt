@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Button
@@ -32,6 +33,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +57,7 @@ import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.authentication.AuthState
 import com.example.fashionverse.authentication.AuthViewModel
 import com.example.fashionverse.authentication.AuthViewModelFactory
+import com.example.fashionverse.notifications.NotificationsViewModel
 import com.example.fashionverse.profile.ProfileViewModel
 import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
@@ -66,14 +69,17 @@ fun ProfileScreen(
     navController: NavController,
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
     profileViewModel: ProfileViewModel = viewModel(),
-    sellerViewModel: SellerViewModel = viewModel()
+    sellerViewModel: SellerViewModel = viewModel(),
+    notificationsViewModel: NotificationsViewModel = viewModel()
 ) {
     val authState by authViewModel.authState.collectAsState()
     val isSeller by sellerViewModel.isSeller
+    val unreadCount by notificationsViewModel.unreadCount.collectAsState()
 
     // check if current user is seller when screen opens
     LaunchedEffect(Unit) {
         sellerViewModel.checkIfSeller()
+        notificationsViewModel.fetchUnreadCount()
     }
 
     LaunchedEffect(authState) {
@@ -311,6 +317,15 @@ fun ProfileScreen(
                                     onClick = { navController.navigate("wishList") }
                                 )
 
+                                HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
+
+                                ProfileActionRow(
+                                    icon = Icons.Default.Notifications,
+                                    label = "Notifications",
+                                    onClick = { navController.navigate("notifications") },
+                                    badgeCount = unreadCount
+                                )
+
                                 // only visible if the logged in user is the seller
                                 if (isSeller) {
                                     HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
@@ -361,7 +376,8 @@ fun ProfileScreen(
 private fun ProfileActionRow(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    badgeCount: Int = 0
 ) {
     Row(
         modifier = Modifier
@@ -387,10 +403,31 @@ private fun ProfileActionRow(
                 color = productFont
             )
         }
-        Text(
-            text = "→",
-            fontSize = 16.sp,
-            color = Color.Gray
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (badgeCount > 0) {
+                Surface(
+                    modifier = Modifier.size(20.dp),
+                    shape = CircleShape,
+                    color = Color(0xFFDD2222)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = badgeCount.toString(),
+                            fontSize = 10.sp,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+            Text(
+                text = "→",
+                fontSize = 16.sp,
+                color = Color.Gray
+            )
+        }
     }
 }
