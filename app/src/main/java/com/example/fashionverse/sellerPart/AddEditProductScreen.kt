@@ -606,7 +606,11 @@ fun FormField(
             focusedBorderColor = Color.Black,
             unfocusedBorderColor = Color(0xFFCCCCCC),
             focusedLabelColor = Color.Black,
-            unfocusedLabelColor = Color.Gray
+            unfocusedLabelColor = Color.Gray,
+            focusedTextColor = Color.Black,
+            unfocusedTextColor = Color.Black,
+            cursorColor=Color.Black,
+            errorCursorColor = Color.Black,
         )
     )
 }
