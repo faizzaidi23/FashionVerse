@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -31,24 +36,26 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-
 @Composable
 fun RegisterScreen(
     viewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
     onLoginClick: () -> Unit
-){
-
+) {
     val authState by viewModel.authState.collectAsState()
+
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -59,7 +66,6 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.Center
     ) {
 
-        // App branding - same as LoginScreen
         Text(
             text = "Fashion",
             fontSize = 36.sp,
@@ -87,7 +93,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(40.dp))
 
-        // Name field
         OutlinedTextField(
             value = name,
             onValueChange = {
@@ -112,7 +117,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // Email field
         OutlinedTextField(
             value = email,
             onValueChange = {
@@ -143,7 +147,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // Password field
         OutlinedTextField(
             value = password,
             onValueChange = {
@@ -151,12 +154,21 @@ fun RegisterScreen(
                 errorMessage = ""
             },
             label = { Text("PASSWORD", fontSize = 11.sp, letterSpacing = 1.sp) },
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
             isError = errorMessage.isNotEmpty() || authState is AuthState.Error,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(4.dp),
+            trailingIcon = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                        tint = Color(0xFF666666)
+                    )
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color(0xFFCCCCCC),
@@ -175,7 +187,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // Confirm Password field
         OutlinedTextField(
             value = confirmPassword,
             onValueChange = {
@@ -183,12 +194,21 @@ fun RegisterScreen(
                 errorMessage = ""
             },
             label = { Text("CONFIRM PASSWORD", fontSize = 11.sp, letterSpacing = 4.sp) },
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
             isError = errorMessage.isNotEmpty() || authState is AuthState.Error,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(5.dp),
+            trailingIcon = {
+                IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                    Icon(
+                        imageVector = if (confirmPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (confirmPasswordVisible) "Hide password" else "Show password",
+                        tint = Color(0xFF666666)
+                    )
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color(0xFFCCCCCC),
@@ -202,11 +222,9 @@ fun RegisterScreen(
                 errorTextColor = Color.Black,
                 errorLabelColor = Color.Black,
                 errorPlaceholderColor = Color.Black
-
             )
         )
 
-        // Validation error
         if (errorMessage.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -218,7 +236,6 @@ fun RegisterScreen(
             )
         }
 
-        // Auth state error
         if (authState is AuthState.Error) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -232,7 +249,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // Register button or loading indicator
         if (authState is AuthState.Loading) {
             CircularProgressIndicator(
                 color = Color.Black,
@@ -273,7 +289,6 @@ fun RegisterScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        // Login link
         TextButton(onClick = onLoginClick) {
             Text(
                 text = "ALREADY HAVE AN ACCOUNT?  SIGN IN",

@@ -10,9 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -30,6 +35,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +52,7 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -56,7 +63,6 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
     ) {
 
-        // App branding - matches ProductDetailHeader style
         Text(
             text = "Fashion",
             fontSize = 36.sp,
@@ -84,8 +90,6 @@ fun LoginScreen(
 
         Spacer(Modifier.height(40.dp))
 
-
-        // Email field
         OutlinedTextField(
             value = email,
             onValueChange = {
@@ -116,7 +120,6 @@ fun LoginScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // Password field
         OutlinedTextField(
             value = password,
             onValueChange = {
@@ -124,12 +127,21 @@ fun LoginScreen(
                 errorMessage = ""
             },
             label = { Text("PASSWORD", fontSize = 11.sp, letterSpacing = 1.sp) },
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
             isError = errorMessage.isNotEmpty() || authState is AuthState.Error,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(4.dp),
+            trailingIcon = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                        tint = Color(0xFF666666)
+                    )
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Black,
                 unfocusedBorderColor = Color(0xFFCCCCCC),
@@ -146,7 +158,6 @@ fun LoginScreen(
             )
         )
 
-        // Validation error
         if (errorMessage.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -158,7 +169,6 @@ fun LoginScreen(
             )
         }
 
-        // Auth state error
         if (authState is AuthState.Error) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -170,10 +180,8 @@ fun LoginScreen(
             )
         }
 
-
         Spacer(Modifier.height(32.dp))
 
-        // Login button or loading indicator
         if (authState is AuthState.Loading) {
             CircularProgressIndicator(
                 color = Color.Black,
@@ -210,8 +218,6 @@ fun LoginScreen(
 
         Spacer(Modifier.height(24.dp))
 
-
-        // Register link
         TextButton(onClick = onRegisterClick) {
             Text(
                 text = "NEW HERE?  CREATE AN ACCOUNT",
@@ -221,7 +227,5 @@ fun LoginScreen(
                 textAlign = TextAlign.Center
             )
         }
-
-
     }
 }
