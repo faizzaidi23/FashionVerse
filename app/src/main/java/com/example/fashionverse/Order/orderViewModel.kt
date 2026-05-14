@@ -9,10 +9,10 @@ import kotlinx.coroutines.launch
 
 class orderViewModel(
     private val repository: orderRepository
-):ViewModel(){
+) : ViewModel() {
+
     var orders by mutableStateOf<List<Order>>(emptyList())
         private set
-
 
     var isLoading by mutableStateOf(false)
         private set
@@ -20,41 +20,55 @@ class orderViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
-
     var successMessage by mutableStateOf<String?>(null)
         private set
 
-    init{
+    init {
         fetchOrders()
     }
 
-    private fun fetchOrders(){
+    private fun fetchOrders() {
         viewModelScope.launch {
-            isLoading=true
-            try{
-                orders=repository.getOrders().sortedByDescending { it.createdAt }
-            }catch(e:Exception){
-                errorMessage="Failed to load orders.Try again"
-            }finally {
-                isLoading=false
+            isLoading = true
+            try {
+                orders = repository.getOrders().sortedByDescending { it.createdAt }
+            } catch (e: Exception) {
+                errorMessage = "Failed to load orders. Try again"
+            } finally {
+                isLoading = false
             }
         }
     }
 
-    fun placeOrder(order:Order){
-        viewModelScope.launch{
-            try{
+    fun placeOrder(order: Order) {
+        viewModelScope.launch {
+            try {
                 repository.placeOrder(order)
                 fetchOrders()
-                successMessage="Order Placed Successfully"
-            }catch(e: Exception){
-                errorMessage="Failed to place order.Try again"
+                successMessage = "Order Placed Successfully"
+            } catch (e: Exception) {
+                errorMessage = "Failed to place order. Try again"
             }
         }
     }
 
-    fun clearMessage(){
-        successMessage=null
-        errorMessage=null
+    fun cancelOrder(order: Order) {
+        viewModelScope.launch {
+            try {
+                repository.cancelOrder(order)
+                // update local list immediately so UI reflects change
+                orders = orders.map {
+                    if (it.id == order.id) it.copy(status = "cancelled") else it
+                }
+                successMessage = "Order cancelled successfully"
+            } catch (e: Exception) {
+                errorMessage = "Failed to cancel order. Try again"
+            }
+        }
+    }
+
+    fun clearMessage() {
+        successMessage = null
+        errorMessage = null
     }
 }

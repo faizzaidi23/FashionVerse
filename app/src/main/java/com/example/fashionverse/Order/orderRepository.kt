@@ -4,18 +4,14 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
-class orderRepository{
+class orderRepository {
 
-    /*
-    To get the instance of the Firebase and Authentication
-    */
-    private val firestore= FirebaseFirestore.getInstance()
-    private val auth=FirebaseAuth.getInstance()
+    private val firestore = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
 
-    suspend fun placeOrder(order: Order){
-        val userId=auth.currentUser?.uid?:return
+    suspend fun placeOrder(order: Order) {
+        val userId = auth.currentUser?.uid ?: return
 
-        // fetch buyer profile so seller can see name/phone/address
         val profileDoc = firestore.collection("users")
             .document(userId)
             .collection("profile")
@@ -27,31 +23,16 @@ class orderRepository{
         val buyerPhone = profileDoc.getString("phone") ?: order.buyerPhone
         val buyerAddress = profileDoc.getString("address") ?: order.buyerAddress
 
-        /*
-        FireStore can automatically serialize a simple data class like CartItem because all its
-        fields are primitive types--String,Int,Boolean
-
-        FireStore sees CartItem and converts it to a map internally by itself
-
-        But in placeOrder we can't directly pass order because
-
-        val items:List<OrderItem>
-
-        FireStore cannot automatically serialize a list of custom data classes. It does not know how to convert
-        List<OrderItem> into FireStore format by itself
-        */
-
-        // generate single order ID used for both buyer and seller copies
         val orderDocRef = firestore.collection("orders").document()
         val orderId = orderDocRef.id
 
-        val orderMap=hashMapOf(
+        val orderMap = hashMapOf(
             "orderId" to orderId,
             "userId" to userId,
             "buyerName" to buyerName,
             "buyerPhone" to buyerPhone,
             "buyerAddress" to buyerAddress,
-            "items" to order.items.map{item->
+            "items" to order.items.map { item ->
                 hashMapOf(
                     "productId" to item.productId,
                     "title" to item.title,
@@ -68,7 +49,6 @@ class orderRepository{
             "createdAt" to order.createdAt
         )
 
-        // writing to buyer's own subcollection with SAME orderId
         firestore.collection("users")
             .document(userId)
             .collection("orders")
@@ -76,70 +56,107 @@ class orderRepository{
             .set(orderMap)
             .await()
 
-        // writing to top-level orders collection with SAME orderId
         orderDocRef.set(orderMap).await()
     }
 
+    suspend fun getOrders(): List<Order> {
+        val userId = auth.currentUser?.uid ?: return emptyList()
 
-    suspend fun getOrders():List<Order>{
-        //If no user is logged in we return an emptyList
-        /*
-        If currentUser is not null then access the uid
-        if currentUser is null the return null immediately
-
-        val currentUser=auth.currentUser
-        if(currentUser==null){
-            return emptyList()
-        }
-
-        val userId=currentUser.uid
-        */
-        val userId=auth.currentUser?.uid?: return emptyList()
-
-        //fetch all the order documents
-        val snapShot=firestore.collection("users")
+        val snapShot = firestore.collection("users")
             .document(userId)
             .collection("orders")
             .get()
             .await()
 
+        val orderList = mutableListOf<Order>()
 
-        val orderList=mutableListOf<Order>()
+        for (doc in snapShot.documents) {
+            val rawItems = doc.get("items") as? List<Map<String, Any>> ?: emptyList()
+            val orderItems = mutableListOf<OrderItem>()
 
-        for(doc in snapShot.documents){
-            val rawItems=doc.get("items")as?List<Map<String,Any>>?:emptyList()
-
-            val orderItems=mutableListOf<OrderItem>()
-
-
-            for(item in rawItems){
-                val orderItem=OrderItem(
-                    productId = item["productId"] as? String ?:"",
-                    title=item["title"] as? String ?:"",
-                    price=(item["price"] as? Long ?:0).toInt(),
-                    photo=item["photo"] as? String?:"",
-                    brand=item["brand"] as? String?:"",
-                    selectedSize=item["selectedSize"] as? String ?:"",
-                    selectedColor = item["selectedColor"] as? String ?:"",
-                    quantity = (item["quantity"] as? Long ?:1).toInt()
+            for (item in rawItems) {
+                val orderItem = OrderItem(
+                    productId = item["productId"] as? String ?: "",
+                    title = item["title"] as? String ?: "",
+                    price = (item["price"] as? Long ?: 0).toInt(),
+                    photo = item["photo"] as? String ?: "",
+                    brand = item["brand"] as? String ?: "",
+                    selectedSize = item["selectedSize"] as? String ?: "",
+                    selectedColor = item["selectedColor"] as? String ?: "",
+                    quantity = (item["quantity"] as? Long ?: 1).toInt()
                 )
                 orderItems.add(orderItem)
             }
 
-            val order=Order(
-                id=doc.id,
-                userId=doc.getString("userId") ?:"",
-                buyerName=doc.getString("buyerName") ?: "",
-                buyerPhone=doc.getString("buyerPhone") ?: "",
-                buyerAddress=doc.getString("buyerAddress") ?: "",
-                items=orderItems,
-                totalAmount = (doc.getLong("totalAmount") ?:0).toInt(),
-                status=doc.getString("status")?:"Pending",
-                createdAt = doc.getLong("createdAt") ?:0L
+            val order = Order(
+                id = doc.id,
+                userId = doc.getString("userId") ?: "",
+                buyerName = doc.getString("buyerName") ?: "",
+                buyerPhone = doc.getString("buyerPhone") ?: "",
+                buyerAddress = doc.getString("buyerAddress") ?: "",
+                items = orderItems,
+                totalAmount = (doc.getLong("totalAmount") ?: 0).toInt(),
+                status = doc.getString("status") ?: "Pending",
+                createdAt = doc.getLong("createdAt") ?: 0L
             )
             orderList.add(order)
         }
 
         return orderList
+    }
+
+    suspend fun cancelOrder(order: Order) {
+        val userId = auth.currentUser?.uid ?: return
+
+        // update status to cancelled in buyer's subcollection
+        firestore.collection("users")
+            .document(userId)
+            .collection("orders")
+            .document(order.id)
+            .update("status", "cancelled")
+            .await()
+
+        // update status to cancelled in top-level orders collection
+        firestore.collection("orders")
+            .document(order.id)
+            .update("status", "cancelled")
+            .await()
+
+        // get seller uid from config
+        val configDoc = firestore.collection("config")
+            .document("seller")
+            .get()
+            .await()
+
+        val sellerUid = configDoc.getString("sellerUid") ?: return
+
+        // build items summary for notification message
+        val itemsSummary = order.items.joinToString(", ") {
+            "${it.title} x${it.quantity}"
+        }
+
+        val notificationMessage = buildString {
+            append("Order #${order.id.take(8)} has been cancelled by ${order.buyerName}. ")
+            append("Phone: ${order.buyerPhone}. ")
+            append("Address: ${order.buyerAddress}. ")
+            append("Items: $itemsSummary. ")
+            append("Total: \$${order.totalAmount}.")
+        }
+
+        // send notification to seller
+        val notification = hashMapOf(
+            "userId" to sellerUid,
+            "title" to "Order Cancelled",
+            "message" to notificationMessage,
+            "orderId" to order.id,
+            "read" to false,
+            "createdAt" to System.currentTimeMillis()
+        )
+
+        firestore.collection("notifications")
+            .document(sellerUid)
+            .collection("items")
+            .add(notification)
+            .await()
     }
 }

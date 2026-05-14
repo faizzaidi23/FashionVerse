@@ -310,6 +310,14 @@ fun SellerOrderCard(
                             fontWeight = FontWeight.Medium
                         )
                     }
+                    "cancelled"->{
+                        Text(
+                            text="Order Cancelled",
+                            fontSize=13.sp,
+                            color=Color(0xFFDD2222),
+                            fontWeight= FontWeight.Medium
+                        )
+                    }
                 }
             }
         }
