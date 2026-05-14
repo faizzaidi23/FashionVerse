@@ -1,5 +1,7 @@
 package com.example.fashionverse.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -31,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -47,11 +51,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.fashionverse.Sections.BottomBar
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.authentication.AuthState
@@ -62,7 +69,6 @@ import com.example.fashionverse.profile.ProfileViewModel
 import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
-
 
 @Composable
 fun ProfileScreen(
@@ -75,8 +81,8 @@ fun ProfileScreen(
     val authState by authViewModel.authState.collectAsState()
     val isSeller by sellerViewModel.isSeller
     val unreadCount by notificationsViewModel.unreadCount.collectAsState()
+    val context = LocalContext.current
 
-    // check if current user is seller when screen opens
     LaunchedEffect(Unit) {
         sellerViewModel.checkIfSeller()
         notificationsViewModel.fetchUnreadCount()
@@ -115,6 +121,15 @@ fun ProfileScreen(
         }
     }
 
+    // gallery launcher — picks a single image
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            profileViewModel.uploadAndSaveProfilePhoto(context, it)
+        }
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -122,14 +137,15 @@ fun ProfileScreen(
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
         bottomBar = { BottomBar(navController = navController) },
-        snackbarHost = { SnackbarHost(hostState = snackBarHostState){
-            snackBarData->
-            androidx.compose.material3.Snackbar(
-                snackbarData = snackBarData,
-                containerColor = Color.Black,
-                contentColor = Color.White
-            )
-        } }
+        snackbarHost = {
+            SnackbarHost(hostState = snackBarHostState) { snackBarData ->
+                Snackbar(
+                    snackbarData = snackBarData,
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                )
+            }
+        }
     ) { internalPadding ->
 
         when {
@@ -160,23 +176,70 @@ fun ProfileScreen(
                         ) {
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            // Circle avatar with person icon (no image upload yet)
+                            // profile photo with camera icon overlay
                             Box(
                                 modifier = Modifier
                                     .size(90.dp)
-                                    .clip(CircleShape)
-                                    .border(1.dp, Color(0xFFCCCCCC), CircleShape),
+                                    .clickable { galleryLauncher.launch("image/*") },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = "Profile Avatar",
-                                    modifier = Modifier.size(48.dp),
-                                    tint = Color(0xFF999999)
-                                )
+                                if (profileViewModel.userProfile.profileImageUrl.isNotEmpty()) {
+                                    // show uploaded photo
+                                    AsyncImage(
+                                        model = profileViewModel.userProfile.profileImageUrl,
+                                        contentDescription = "Profile Photo",
+                                        modifier = Modifier
+                                            .size(90.dp)
+                                            .clip(CircleShape)
+                                            .border(1.dp, Color(0xFFCCCCCC), CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    // show default icon
+                                    Box(
+                                        modifier = Modifier
+                                            .size(90.dp)
+                                            .clip(CircleShape)
+                                            .border(1.dp, Color(0xFFCCCCCC), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Person,
+                                            contentDescription = "Profile Avatar",
+                                            modifier = Modifier.size(48.dp),
+                                            tint = Color(0xFF999999)
+                                        )
+                                    }
+                                }
+
+                                // uploading indicator OR camera icon
+                                if (profileViewModel.isUploadingPhoto) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = Color.Black,
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    // small camera badge at bottom-right
+                                    Surface(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .align(Alignment.BottomEnd),
+                                        shape = CircleShape,
+                                        color = Color.Black
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Default.CameraAlt,
+                                                contentDescription = "Change Photo",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
+                                }
                             }
 
-                            // Email comes from AuthState not Firestore
                             val email = if (authState is AuthState.Authenticated) {
                                 (authState as AuthState.Authenticated).email ?: ""
                             } else ""
@@ -189,7 +252,6 @@ fun ProfileScreen(
                             )
                         }
                     }
-
 
                     item {
                         Card(
@@ -293,7 +355,6 @@ fun ProfileScreen(
                         }
                     }
 
-                    // ── ORDERS + WISHLIST CARD ──────────────────────────────
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -326,7 +387,6 @@ fun ProfileScreen(
                                     badgeCount = unreadCount
                                 )
 
-                                // only visible if the logged in user is the seller
                                 if (isSeller) {
                                     HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
                                     ProfileActionRow(
@@ -338,12 +398,12 @@ fun ProfileScreen(
                             }
                         }
                     }
+
                     item {
                         Button(
                             onClick = {
                                 authViewModel.logout()
                                 navController.navigate("login") {
-                                    // clears the entire back stack so user cannot press back to go home
                                     popUpTo(0) { inclusive = true }
                                 }
                             },
@@ -352,7 +412,7 @@ fun ProfileScreen(
                                 .height(52.dp),
                             shape = RoundedCornerShape(28.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor =Color.Black,
+                                containerColor = Color.Black,
                                 contentColor = Color.White
                             )
                         ) {
@@ -362,7 +422,6 @@ fun ProfileScreen(
                                 letterSpacing = 1.sp
                             )
                         }
-
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
@@ -371,7 +430,6 @@ fun ProfileScreen(
     }
 }
 
-// private so it can only be used inside this file
 @Composable
 private fun ProfileActionRow(
     icon: ImageVector,

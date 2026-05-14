@@ -138,6 +138,13 @@ fun AddEditProductScreen(
     )
     val categoryOptions = listOf("Tops", "Bottoms", "Dresses", "Outerwear", "Accessories", "Shoes", "Formal", "Casual")
 
+    // Fetch products when screen loads in EDIT mode
+    LaunchedEffect(Unit) {
+        if (productId != null && products.isEmpty()) {
+            viewModel.fetchProducts()
+        }
+    }
+
     // if we are in EDIT mode, find the product and pre-fill the form fields
     LaunchedEffect(productId, products) {
         if (productId != null) {
