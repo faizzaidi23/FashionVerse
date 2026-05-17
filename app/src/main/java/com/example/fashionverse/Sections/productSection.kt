@@ -63,7 +63,7 @@ fun ProductSection(
                     modifier = Modifier.fillMaxSize(),
                     model = photos.firstOrNull(),
                     contentDescription = title,
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Fit
                 )
 
                 Surface(

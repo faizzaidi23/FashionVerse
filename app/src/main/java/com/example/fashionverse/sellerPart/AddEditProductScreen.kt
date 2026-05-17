@@ -162,6 +162,9 @@ fun AddEditProductScreen(
                 colorsInput = existingProduct.colors.joinToString(",")
                 categoryInput = existingProduct.category.joinToString(",")
                 careInput = existingProduct.careInstructions?.joinToString(",") ?: ""
+                selectedSizes = existingProduct.sizes.toSet()
+                selectedColors = existingProduct.colors.toSet()
+                selectedCategories = existingProduct.category.toSet()
             }
         }
     }

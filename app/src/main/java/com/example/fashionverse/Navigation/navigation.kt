@@ -49,10 +49,10 @@ fun AuthNavigation(){
             is AuthState.Loading -> {
                 // Stay on loading screen, do nothing
             }
-            is AuthState.Authenticated->{
-                navController.navigate("onboarding"){
-                    popUpTo("loading"){inclusive=true}
-                    launchSingleTop=true
+            is AuthState.Authenticated -> {
+                navController.navigate("onboarding") {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
                 }
             }
             is AuthState.Unauthenticated -> {
@@ -70,9 +70,16 @@ fun AuthNavigation(){
         }
     }
 
+    val startDestination = when (authState) {
+        is AuthState.Authenticated -> "onboarding"
+        is AuthState.Unauthenticated -> "login"
+        is AuthState.Error -> "login"
+        is AuthState.Loading -> "loading"
+    }
+
     NavHost(
         navController = navController,
-        startDestination = "loading"
+        startDestination = startDestination
     ){
         composable("login"){
             LoginScreen(

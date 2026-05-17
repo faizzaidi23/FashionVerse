@@ -135,13 +135,7 @@ class orderRepository {
             "${it.title} x${it.quantity}"
         }
 
-        val notificationMessage = buildString {
-            append("Order #${order.id.take(8)} has been cancelled by ${order.buyerName}. ")
-            append("Phone: ${order.buyerPhone}. ")
-            append("Address: ${order.buyerAddress}. ")
-            append("Items: $itemsSummary. ")
-            append("Total: \$${order.totalAmount}.")
-        }
+        val notificationMessage = "Cancelled by ${order.buyerName} • \$${order.totalAmount} • $itemsSummary"
 
         // send notification to seller
         val notification = hashMapOf(

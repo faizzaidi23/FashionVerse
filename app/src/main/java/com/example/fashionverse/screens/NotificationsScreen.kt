@@ -168,7 +168,6 @@ private fun NotificationsHeader(onBackClick: () -> Unit) {
         }
     }
 }
-
 @Composable
 private fun NotificationCard(notification: Notification) {
     Card(
@@ -181,45 +180,67 @@ private fun NotificationCard(notification: Notification) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
-            // unread dot indicator
+            // unread dot
             if (!notification.read) {
                 Surface(
-                    modifier = Modifier.size(10.dp),
+                    modifier = Modifier.padding(top = 6.dp).size(8.dp),
                     shape = CircleShape,
                     color = Color(0xFFDD2222)
                 ) {}
                 Spacer(modifier = Modifier.size(12.dp))
             } else {
-                Spacer(modifier = Modifier.size(22.dp))
+                Spacer(modifier = Modifier.size(20.dp))
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // title with bold
                 Text(
                     text = notification.title,
                     fontSize = 14.sp,
-                    fontWeight = if (notification.read) FontWeight.Normal else FontWeight.Medium,
+                    fontWeight = if (notification.read) FontWeight.Normal else FontWeight.SemiBold,
                     color = if (notification.read) Color.Gray else Color.Black
                 )
+                // message
                 Text(
                     text = notification.message,
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = Color(0xFF555555),
+                    lineHeight = 20.sp
                 )
-                Text(
-                    text = formatTimestamp(notification.createdAt),
-                    fontSize = 11.sp,
-                    color = Color(0xFF999999)
-                )
+                // order id chip + timestamp row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (notification.orderId.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = Color(0xFFF0F0F0)
+                        ) {
+                            Text(
+                                text = "#${notification.orderId.take(8)}",
+                                fontSize = 11.sp,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = formatTimestamp(notification.createdAt),
+                        fontSize = 11.sp,
+                        color = Color(0xFF999999)
+                    )
+                }
             }
         }
     }
 }
-
 private fun formatTimestamp(timestamp: Long): String {
     val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
     return sdf.format(Date(timestamp))

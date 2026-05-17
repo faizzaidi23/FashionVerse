@@ -86,15 +86,16 @@ class SellerViewModel(
     }
 
     //delete a product from the firestore using its id
-    fun deleteProduct(productId: String){
+    fun deleteProduct(productId: String) {
         viewModelScope.launch {
-            try{
-                _isLoading.value=true
-                _errorMessage.value=null
+            try {
+                _errorMessage.value = null
                 repository.deleteProduct(productId)
-                _successMessage.value="Product deleted successfully"
-            }catch(e:Exception){
-                _errorMessage.value=e.message?:"Failed to delete product"
+                // remove locally — no need to refetch entire list
+                _products.value = _products.value.filter { it.id != productId }
+                _successMessage.value = "Product deleted successfully"
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Failed to delete product"
             }
         }
     }
