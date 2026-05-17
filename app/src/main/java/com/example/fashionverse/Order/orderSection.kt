@@ -149,7 +149,7 @@ fun OrderSection(
                     color = Color.Gray
                 )
                 Text(
-                    text = "$ ${order.totalAmount}",
+                    text = "₹ ${order.totalAmount}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = productFont

@@ -21,6 +21,9 @@ class ProductDetailViewModel(
     private val _errorMessage = mutableStateOf<String?>(null)
     val errorMessage:State<String?> = _errorMessage
 
+    private val _relatedProducts=mutableStateOf<List<Product>>(emptyList())
+    val relatedProducts:State<List<Product>> = _relatedProducts
+
 
     fun loadProduct(productId: String){
         viewModelScope.launch{
@@ -28,6 +31,12 @@ class ProductDetailViewModel(
                 _isLoading.value=true
                 _errorMessage.value=null
                 _product.value=repository.getProductById(productId)
+                val currentProduct=_product.value
+                if(currentProduct != null){
+                    val allProducts=repository.getAllProducts()
+                    _relatedProducts.value=allProducts.filter { it.id!=productId && it.category.any{cat-> currentProduct.category.contains(cat) } }
+                        .take(6)
+                }
             }catch(e: Exception){
                 _errorMessage.value=e.message?:"Unknown error occurred"
             }finally {

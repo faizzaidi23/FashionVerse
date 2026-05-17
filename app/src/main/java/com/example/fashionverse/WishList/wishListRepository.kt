@@ -36,7 +36,20 @@ class WishListRepository {
             wishListItems.add(item)
         }
 
-        return wishListItems
+        val productSnapshot=firestore.collection("products").get().await()
+        val validProducts=productSnapshot.documents.map{it.id}.toSet()
+
+        val staleItems=wishListItems.filter{it.productId !in validProducts}
+        for(staleItem in staleItems){
+            firestore.collection("users")
+                .document(userId)
+                .collection("wishlist")
+                .document(staleItem.productId)
+                .delete()
+                .await()
+        }
+
+        return wishListItems.filter{it.productId in validProducts}
     }
 
     suspend fun addToWishList(item: WishListItem) {
