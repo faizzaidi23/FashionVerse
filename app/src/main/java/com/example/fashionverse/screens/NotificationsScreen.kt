@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,7 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -130,7 +136,10 @@ fun NotificationsScreen(
                     }
 
                     items(notifications) { notification ->
-                        NotificationCard(notification = notification)
+                        NotificationCard(
+                            notification = notification,
+                            onDelete = { viewModel.deleteNotification(it) }
+                        )
                     }
                 }
             }
@@ -168,8 +177,43 @@ private fun NotificationsHeader(onBackClick: () -> Unit) {
         }
     }
 }
+
 @Composable
-private fun NotificationCard(notification: Notification) {
+private fun NotificationCard(
+    notification: Notification,
+    onDelete: (String) -> Unit
+) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            containerColor = Color.White,
+            title = {
+                Text("Delete Notification", fontWeight = FontWeight.Medium, color = Color.Black)
+            },
+            text = {
+                Text("Are you sure you want to delete this notification?", fontSize = 14.sp, color = Color.Gray)
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDelete(notification.id)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDD2222))
+                ) {
+                    Text("Delete", color = Color.White)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel", color = Color.Black)
+                }
+            }
+        )
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -238,9 +282,20 @@ private fun NotificationCard(notification: Notification) {
                     )
                 }
             }
+
+            // Delete icon button
+            IconButton(onClick = { showDeleteDialog = true }) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Delete",
+                    tint = Color.Gray,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
+
 private fun formatTimestamp(timestamp: Long): String {
     val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
     return sdf.format(Date(timestamp))

@@ -60,6 +60,17 @@ class NotificationsViewModel(
         }
     }
 
+    fun deleteNotification(notificationId: String) {
+        viewModelScope.launch {
+            try {
+                repository.deleteNotification(notificationId)
+                _notifications.value = _notifications.value.filter { it.id != notificationId }
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Failed to delete notification"
+            }
+        }
+    }
+
     fun clearMessage() {
         _errorMessage.value = null
     }

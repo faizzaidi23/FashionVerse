@@ -56,6 +56,11 @@ class NotificationsRepository {
         }
     }
 
+    suspend fun deleteNotification(notificationId: String) {
+        val collection = getNotificationsCollection() ?: return
+        collection.document(notificationId).delete().await()
+    }
+
     companion object {
         suspend fun createNotificationForUser(
             userId: String,
