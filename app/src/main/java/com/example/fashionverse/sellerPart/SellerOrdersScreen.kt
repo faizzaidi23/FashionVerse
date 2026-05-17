@@ -1,5 +1,6 @@
 package com.example.fashionverse.sellerPart
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -52,6 +54,9 @@ import com.example.fashionverse.Order.OrderItem
 import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SellerOrdersScreen(
@@ -64,8 +69,8 @@ fun SellerOrdersScreen(
     val errorMessage by viewModel.errorMessage
 
     val snackbarHostState = remember { SnackbarHostState() }
+    var selectedFilter by remember { mutableStateOf("All") }
 
-    // load all orders when this screen opens
     LaunchedEffect(Unit) {
         viewModel.fetchSellerOrders()
     }
@@ -96,7 +101,6 @@ fun SellerOrdersScreen(
     ) { internalPadding ->
 
         when {
-
             isLoading -> {
                 Box(
                     modifier = Modifier
@@ -125,6 +129,9 @@ fun SellerOrdersScreen(
             }
 
             else -> {
+                val filteredOrders = if (selectedFilter == "All") orders
+                else orders.filter { it.status.lowercase() == selectedFilter.lowercase() }
+
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -133,31 +140,72 @@ fun SellerOrdersScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        Row(modifier=Modifier.fillMaxWidth(),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Text(
-                                text="ALL ORDERS",
-                                fontSize=12.sp,
+                                text = "ALL ORDERS",
+                                fontSize = 12.sp,
                                 letterSpacing = 1.sp,
-                                color=Color.Gray,
-                                fontWeight= FontWeight.Medium
+                                color = Color.Gray,
+                                fontWeight = FontWeight.Medium
                             )
-                            TextButton(onClick = {viewModel.fetchSellerOrders()}) {
-                                Text("Refresh",color=Color.Black,fontSize=13.sp)
+                            TextButton(onClick = { viewModel.fetchSellerOrders() }) {
+                                Text("Refresh", color = Color.Black, fontSize = 13.sp)
                             }
                         }
-                        Spacer(modifier=Modifier.height(4.dp))
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        val filters = listOf("All", "Pending", "Approved", "Shipped", "Delivered", "Cancelled")
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(filters) { filter ->
+                                val isSelected = selectedFilter == filter
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (isSelected) Color.Black else Color.White,
+                                    shadowElevation = 1.dp,
+                                    modifier = Modifier.clickable { selectedFilter = filter }
+                                ) {
+                                    Text(
+                                        text = filter,
+                                        fontSize = 12.sp,
+                                        color = if (isSelected) Color.White else Color.Black,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
                     }
 
-                    items(orders) { order ->
-                        SellerOrderCard(
-                            order = order,
-                            onStatusChange = { orderId, newStatus ->
-                                viewModel.updateOrderStatus(orderId, newStatus)
+                    if (filteredOrders.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(40.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "No $selectedFilter orders",
+                                    fontSize = 15.sp,
+                                    color = Color.Gray
+                                )
                             }
-                        )
+                        }
+                    } else {
+                        items(filteredOrders) { order ->
+                            SellerOrderCard(
+                                order = order,
+                                onStatusChange = { orderId, newStatus ->
+                                    viewModel.updateOrderStatus(orderId, newStatus)
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -170,7 +218,6 @@ fun SellerOrderCard(
     order: Order,
     onStatusChange: (String, String) -> Unit
 ) {
-    // controls whether the items list is expanded or collapsed
     var isExpanded by remember { mutableStateOf(false) }
 
     Card(
@@ -186,7 +233,6 @@ fun SellerOrderCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
 
-            // order id and status badge on the same row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -201,9 +247,14 @@ fun SellerOrderCard(
                 StatusBadge(status = order.status)
             }
 
+            Text(
+                text = SimpleDateFormat("MMM dd, yyyy • HH:mm", Locale.getDefault()).format(Date(order.createdAt)),
+                fontSize = 11.sp,
+                color = Color(0xFF999999)
+            )
+
             Divider(color = Color(0xFFEEEEEE))
 
-            // buyer info section
             Text(
                 text = "BUYER INFO",
                 fontSize = 11.sp,
@@ -212,24 +263,18 @@ fun SellerOrderCard(
                 fontWeight = FontWeight.Medium
             )
 
-            // show buyer name only if it is not empty
             if (order.buyerName.isNotEmpty()) {
                 BuyerInfoRow(label = "Name", value = order.buyerName)
             }
-
-            // show buyer phone only if it is not empty
             if (order.buyerPhone.isNotEmpty()) {
                 BuyerInfoRow(label = "Phone", value = order.buyerPhone)
             }
-
-            // show buyer address only if it is not empty
             if (order.buyerAddress.isNotEmpty()) {
                 BuyerInfoRow(label = "Address", value = order.buyerAddress)
             }
 
             Divider(color = Color(0xFFEEEEEE))
 
-            // order summary row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -247,7 +292,6 @@ fun SellerOrderCard(
                 )
             }
 
-            // toggle to show or hide ordered items
             TextButton(
                 onClick = { isExpanded = !isExpanded },
                 contentPadding = PaddingValues(0.dp)
@@ -259,7 +303,6 @@ fun SellerOrderCard(
                 )
             }
 
-            // ordered items list — only visible when expanded
             if (isExpanded) {
                 Divider(color = Color(0xFFEEEEEE))
                 Spacer(modifier = Modifier.height(4.dp))
@@ -272,9 +315,6 @@ fun SellerOrderCard(
 
             Divider(color = Color(0xFFEEEEEE))
 
-            // status update buttons
-            // only show buttons that are the NEXT logical step
-            // pending → approved → shipped → delivered
             Text(
                 text = "UPDATE STATUS",
                 fontSize = 11.sp,
@@ -310,7 +350,6 @@ fun SellerOrderCard(
                         )
                     }
                     "delivered" -> {
-                        // order is complete, no more status changes needed
                         Text(
                             text = "Order Complete",
                             fontSize = 13.sp,
@@ -318,12 +357,12 @@ fun SellerOrderCard(
                             fontWeight = FontWeight.Medium
                         )
                     }
-                    "cancelled"->{
+                    "cancelled" -> {
                         Text(
-                            text="Order Cancelled",
-                            fontSize=13.sp,
-                            color=Color(0xFFDD2222),
-                            fontWeight= FontWeight.Medium
+                            text = "Order Cancelled",
+                            fontSize = 13.sp,
+                            color = Color(0xFFDD2222),
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -332,7 +371,6 @@ fun SellerOrderCard(
     }
 }
 
-// shows a single ordered item with image, title, size, color, quantity
 @Composable
 fun SellerOrderItemRow(item: OrderItem) {
     Row(
@@ -355,17 +393,8 @@ fun SellerOrderItemRow(item: OrderItem) {
         Spacer(modifier = Modifier.width(13.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.title,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = productFont
-            )
-            Text(
-                text = item.brand,
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+            Text(text = item.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = productFont)
+            Text(text = item.brand, fontSize = 12.sp, color = Color.Gray)
             Text(
                 text = "Size: ${item.selectedSize}   Color: ${item.selectedColor}",
                 fontSize = 12.sp,
@@ -382,28 +411,17 @@ fun SellerOrderItemRow(item: OrderItem) {
     }
 }
 
-// small label + value row for buyer info
 @Composable
 fun BuyerInfoRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = "$label:",
-            fontSize = 13.sp,
-            color = Color.Gray,
-            fontWeight = FontWeight.Medium
-        )
-        Text(
-            text = value,
-            fontSize = 13.sp,
-            color = productFont
-        )
+        Text(text = "$label:", fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+        Text(text = value, fontSize = 13.sp, color = productFont)
     }
 }
 
-// colored status badge shown on top right of each order card
 @Composable
 fun StatusBadge(status: String) {
     val color = when (status) {
@@ -411,6 +429,7 @@ fun StatusBadge(status: String) {
         "approved"  -> Color(0xFF9C27B0)
         "shipped"   -> Color(0xFF2196F3)
         "delivered" -> Color(0xFF22AA22)
+        "cancelled" -> Color(0xFFDD2222)
         else        -> Color.Gray
     }
 
@@ -429,13 +448,8 @@ fun StatusBadge(status: String) {
     }
 }
 
-// single status action button
 @Composable
-fun StatusButton(
-    label: String,
-    color: Color,
-    onClick: () -> Unit
-) {
+fun StatusButton(label: String, color: Color, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
@@ -445,15 +459,10 @@ fun StatusButton(
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Text(
-            text = label,
-            fontSize = 13.sp,
-            letterSpacing = 0.5.sp
-        )
+        Text(text = label, fontSize = 13.sp, letterSpacing = 0.5.sp)
     }
 }
 
-// top bar for this screen with back arrow
 @Composable
 fun SellerOrdersHeader(onBackClick: () -> Unit) {
     Surface(
