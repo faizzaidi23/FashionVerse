@@ -135,7 +135,7 @@ class orderRepository {
             "${it.title} x${it.quantity}"
         }
 
-        val notificationMessage = "Cancelled by ${order.buyerName} • \$${order.totalAmount} • $itemsSummary"
+        val notificationMessage = "Cancelled by ${order.buyerName} • ₹${order.totalAmount} • $itemsSummary"
 
         // send notification to seller
         val notification = hashMapOf(

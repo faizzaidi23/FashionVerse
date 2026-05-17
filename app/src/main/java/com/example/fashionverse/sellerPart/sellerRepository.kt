@@ -132,7 +132,7 @@ class SellerRepository{
             orderList.add(order)
         }
 
-        return orderList
+        return orderList.sortedByDescending { it.createdAt }
     }
 
     // orderId is the document id in the top-level orders collection

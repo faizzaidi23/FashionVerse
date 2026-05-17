@@ -50,7 +50,7 @@ fun ProductInfoSection(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "$ ${product.price}",
+            text = "₹ ${product.price}",
             fontSize = 26.sp,
             color = productFont,
             fontWeight = FontWeight.Bold,

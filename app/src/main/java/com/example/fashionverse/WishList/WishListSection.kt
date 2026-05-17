@@ -84,7 +84,7 @@ fun WishListSection(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "$ ${wishListItem.price}",
+                    text = "₹ ${wishListItem.price}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = productFont
@@ -103,4 +103,3 @@ fun WishListSection(
         }
     }
 }
-

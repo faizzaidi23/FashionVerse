@@ -107,7 +107,7 @@ fun ProductSection(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "$ $price",
+                    text = "₹ $price",
                     fontSize = 19.sp,
                     color = productFont
                 )

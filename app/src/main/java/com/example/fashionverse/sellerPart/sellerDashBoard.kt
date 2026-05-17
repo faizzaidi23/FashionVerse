@@ -249,7 +249,7 @@ fun SellerProductCard(
                     color = Color.Gray
                 )
                 Text(
-                    text = "$ ${product.price}",
+                    text = "₹ ${product.price}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Black

@@ -210,7 +210,7 @@ fun CartScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(text = "Total Price", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = productFont)
-                                Text(text = "$ ${viewModel.totalPrice}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = productFont)
+                                Text(text = "₹ ${viewModel.totalPrice}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = productFont)
                             }
 
                             Spacer(modifier = Modifier.height(8.dp))

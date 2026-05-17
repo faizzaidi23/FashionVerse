@@ -133,14 +133,22 @@ fun SellerOrdersScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        Text(
-                            text = "ALL ORDERS",
-                            fontSize = 12.sp,
-                            letterSpacing = 1.sp,
-                            color = Color.Gray,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(modifier=Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ){
+                            Text(
+                                text="ALL ORDERS",
+                                fontSize=12.sp,
+                                letterSpacing = 1.sp,
+                                color=Color.Gray,
+                                fontWeight= FontWeight.Medium
+                            )
+                            TextButton(onClick = {viewModel.fetchSellerOrders()}) {
+                                Text("Refresh",color=Color.Black,fontSize=13.sp)
+                            }
+                        }
+                        Spacer(modifier=Modifier.height(4.dp))
                     }
 
                     items(orders) { order ->
@@ -232,7 +240,7 @@ fun SellerOrderCard(
                     color = Color.Gray
                 )
                 Text(
-                    text = "$ ${order.totalAmount}",
+                    text = "₹ ${order.totalAmount}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = productFont
@@ -476,4 +484,3 @@ fun SellerOrdersHeader(onBackClick: () -> Unit) {
         }
     }
 }
-
