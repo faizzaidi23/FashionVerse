@@ -1,3 +1,5 @@
+
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -88,4 +90,6 @@ dependencies {
     //to show the images
     implementation("io.coil-kt:coil-compose:2.6.0")
 
+
+    implementation("com.google.android.gms:play-services-auth:20.7.0")
 }

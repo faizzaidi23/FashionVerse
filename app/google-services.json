@@ -12,7 +12,20 @@
           "package_name": "com.example.fashionverse"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "650790678591-itnff1gs3ov7p386jkerq6b93k6j9eo4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.fashionverse",
+            "certificate_hash": "e4ecfe5181f803b7714a065b3183dba3752d2cd1"
+          }
+        },
+        {
+          "client_id": "650790678591-8qoccrf4h3hjsa2bki90a5mjbt1k9cl6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBRePIj13aaMBSRzTlKdegzhqW_rqMN9vM"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "650790678591-8qoccrf4h3hjsa2bki90a5mjbt1k9cl6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
