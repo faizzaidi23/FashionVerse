@@ -243,6 +243,7 @@ fun CartScreen(
                                             createdAt = System.currentTimeMillis()
                                         )
                                         orderViewModel.placeOrder(order)
+                                        viewModel.cartItems.forEach{viewModel.removeFromCart(it) }
                                         navController.navigate("orderScreen")
                                     }
                                 },
