@@ -16,6 +16,12 @@ class AuthViewModel(
         }
     }
 
+    fun loginWithGoogle(idToken:String){
+        viewModelScope.launch{
+            authRepository.loginWithGoogle(idToken)
+        }
+    }
+
     fun register(
         name: String,
         email: String,

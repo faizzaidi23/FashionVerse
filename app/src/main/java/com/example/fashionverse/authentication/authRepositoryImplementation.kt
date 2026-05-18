@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +60,21 @@ class AuthRepositoryImplementation(
             _authState.value=AuthState.Error(errorMessage)
         }
     }
-
+    override suspend fun loginWithGoogle(idToken:String){
+        _authState.value= AuthState.Loading
+        try{
+            val credential= GoogleAuthProvider.getCredential(idToken,null)
+            val result=firebaseAuth.signInWithCredential(credential).await()
+            val user=result.user!!
+            _authState.value=AuthState.Authenticated(
+                userId=user.uid,
+                email=user.email,
+                displayName=user.displayName
+            )
+        }catch(e: Exception){
+            _authState.value=AuthState.Error(e.message?:"Google login Failed")
+        }
+    }
     override suspend fun register(
         name: String,
         email: String,

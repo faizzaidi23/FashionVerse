@@ -20,6 +20,7 @@ interface AuthRepository{
         email:String,
         password: String
     )
+    suspend fun loginWithGoogle(idToken:String)
     suspend fun register(
         name:String,
         email: String,
