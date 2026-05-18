@@ -53,6 +53,7 @@ import com.example.fashionverse.R
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun LoginScreen(
@@ -274,6 +275,24 @@ fun LoginScreen(
         }
 
         Spacer(Modifier.height(24.dp))
+
+        TextButton(onClick={
+            if(email.isBlank()){
+                errorMessage="Enter your email first"
+            }else if(!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+                errorMessage="Enter a valid email"
+            }else{
+                FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+                errorMessage="Password reset email sent to $email"
+            }
+        }){
+            Text(
+                text = "FORGOT PASSWORD?",
+                fontSize = 11.sp,
+                color = Color(0xFF666666),
+                letterSpacing = 1.sp
+            )
+        }
 
         TextButton(onClick = onRegisterClick) {
             Text(
