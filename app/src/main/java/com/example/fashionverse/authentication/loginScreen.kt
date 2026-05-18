@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -76,9 +77,11 @@ fun LoginScreen(
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
             val account = task.getResult(ApiException::class.java)
-            account.idToken?.let { viewModel.loginWithGoogle(it) }
+            account?.idToken?.let { token ->
+                viewModel.loginWithGoogle(token)
+            }
         } catch (e: ApiException) {
-            // handle error
+            e.printStackTrace()
         }
     }
 
@@ -88,6 +91,20 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+
+    var resetEmailSent by remember{mutableStateOf(false)}
+    var cooldownSeconds by remember{mutableStateOf(0)}
+
+    LaunchedEffect(resetEmailSent) {
+        if(resetEmailSent){
+            cooldownSeconds=60
+            while(cooldownSeconds>0){
+                kotlinx.coroutines.delay(1000)
+                cooldownSeconds--
+            }
+            resetEmailSent=false
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -253,7 +270,11 @@ fun LoginScreen(
             Spacer(Modifier.height(12.dp))
 
             OutlinedButton(
-                onClick = { launcher.launch(googleSignInClient.signInIntent) },
+                onClick = {
+                    googleSignInClient.signOut().addOnCompleteListener {
+                        launcher.launch(googleSignInClient.signInIntent)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(4.dp),
                 border = BorderStroke(1.dp, Color(0xFFCCCCCC))
@@ -276,20 +297,26 @@ fun LoginScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        TextButton(onClick={
-            if(email.isBlank()){
-                errorMessage="Enter your email first"
-            }else if(!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
-                errorMessage="Enter a valid email"
-            }else{
-                FirebaseAuth.getInstance().sendPasswordResetEmail(email)
-                errorMessage="Password reset email sent to $email"
-            }
-        }){
+        TextButton(
+            onClick={
+                if(resetEmailSent)return@TextButton
+                if(email.isBlank()){
+                    errorMessage="Enter your email first"
+                }else if(!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+                    errorMessage="Enter a valid Email"
+                }else{
+                    FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+                    resetEmailSent=true
+                    errorMessage="Password reset email sent to $email"
+
+                }
+            },
+            enabled=!resetEmailSent
+        ) {
             Text(
-                text = "FORGOT PASSWORD?",
+                text = if (resetEmailSent) "Resend in ${cooldownSeconds}s" else "FORGOT PASSWORD?",
                 fontSize = 11.sp,
-                color = Color(0xFF666666),
+                color = if (resetEmailSent) Color(0xFF999999) else Color(0xFF666666),
                 letterSpacing = 1.sp
             )
         }

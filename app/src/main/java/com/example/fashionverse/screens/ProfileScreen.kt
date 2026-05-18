@@ -45,6 +45,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +70,7 @@ import com.example.fashionverse.profile.ProfileViewModel
 import com.example.fashionverse.sellerPart.SellerViewModel
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
@@ -82,6 +84,7 @@ fun ProfileScreen(
     val isSeller by sellerViewModel.isSeller
     val unreadCount by notificationsViewModel.unreadCount.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         sellerViewModel.checkIfSeller()
@@ -294,8 +297,13 @@ fun ProfileScreen(
 
                                 OutlinedTextField(
                                     value = phoneInput,
-                                    onValueChange = { phoneInput = it },
-                                    label = { Text("Phone Number") },
+                                    onValueChange = { newValue ->
+                                        // Only allow digits, max 10 digits
+                                        if (newValue.all { it.isDigit() } && newValue.length <= 10) {
+                                            phoneInput = newValue
+                                        }
+                                    },
+                                    label = { Text("Phone Number (10 digits)") },
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(12.dp),
                                     singleLine = true,
@@ -330,11 +338,35 @@ fun ProfileScreen(
 
                                 Button(
                                     onClick = {
-                                        profileViewModel.saveProfile(
-                                            name = nameInput,
-                                            phone = phoneInput,
-                                            address = addressInput
-                                        )
+                                        when {
+                                            nameInput.isBlank() -> {
+                                                scope.launch {
+                                                    snackBarHostState.showSnackbar("Name cannot be empty")
+                                                }
+                                            }
+                                            phoneInput.isBlank() -> {
+                                                scope.launch {
+                                                    snackBarHostState.showSnackbar("Phone number cannot be empty")
+                                                }
+                                            }
+                                            phoneInput.length != 10 || !phoneInput.all { it.isDigit() } -> {
+                                                scope.launch {
+                                                    snackBarHostState.showSnackbar("Enter a valid 10 digit phone number")
+                                                }
+                                            }
+                                            addressInput.isBlank() -> {
+                                                scope.launch {
+                                                    snackBarHostState.showSnackbar("Address cannot be empty")
+                                                }
+                                            }
+                                            else -> {
+                                                profileViewModel.saveProfile(
+                                                    name = nameInput,
+                                                    phone = phoneInput,
+                                                    address = addressInput
+                                                )
+                                            }
+                                        }
                                     },
                                     modifier = Modifier
                                         .fillMaxWidth()
