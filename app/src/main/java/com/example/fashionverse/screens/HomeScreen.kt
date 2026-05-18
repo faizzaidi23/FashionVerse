@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -68,7 +69,17 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(top = 30.dp),
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController, cartCount = 0) }
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {navController.navigate("styleAssistant")},
+                containerColor=Color.Black,
+                contentColor = Color.White,
+                shape=RoundedCornerShape(16.dp)
+            ) {
+                Text("✨", fontSize = 20.sp)
+            }
+        }
     ) { internalPadding ->
 
         if (isLoading) {

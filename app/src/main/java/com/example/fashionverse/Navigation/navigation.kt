@@ -31,6 +31,7 @@ import com.example.fashionverse.screens.WishListScreen
 import com.example.fashionverse.sellerPart.AddEditProductScreen
 import com.example.fashionverse.sellerPart.SellerDashboardScreen
 import com.example.fashionverse.sellerPart.SellerOrdersScreen
+import com.example.fashionverse.styleAssistant.StyleAssistantScreen
 
 @Composable
 fun AuthNavigation(){
@@ -175,6 +176,10 @@ fun AuthNavigation(){
                 navController = navController,
                 productId = productId
             )
+        }
+
+        composable("styleAssistant"){
+            StyleAssistantScreen(navController = navController)
         }
     }
 }
