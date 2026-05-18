@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -27,6 +30,7 @@ import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ui.theme.homeScreenHeader
 import com.example.fashionverse.ui.theme.productFont
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderScreen(
     navController: NavController,
@@ -54,7 +58,7 @@ fun OrderScreen(
             .padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) },
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) },
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) }
     ) { internalPadding ->
 
@@ -87,18 +91,26 @@ fun OrderScreen(
             }
 
             else -> {
-                LazyColumn(
+                val pullToRefreshState = rememberPullToRefreshState()
+                PullToRefreshBox(
+                    isRefreshing = viewModel.isLoading,
+                    onRefresh = { viewModel.refresh() },
+                    state = pullToRefreshState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(internalPadding),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(internalPadding)
                 ) {
-                    items(viewModel.orders) { order ->
-                        OrderSection(
-                            order = order,
-                            onCancelOrder = { viewModel.cancelOrder(it) }
-                        )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(viewModel.orders) { order ->
+                            OrderSection(
+                                order = order,
+                                onCancelOrder = { viewModel.cancelOrder(it) }
+                            )
+                        }
                     }
                 }
             }

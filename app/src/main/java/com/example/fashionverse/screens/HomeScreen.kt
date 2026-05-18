@@ -68,7 +68,7 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(top = 30.dp),
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) }
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) }
     ) { internalPadding ->
 
         if (isLoading) {

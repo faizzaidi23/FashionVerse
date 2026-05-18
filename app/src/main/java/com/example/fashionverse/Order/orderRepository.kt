@@ -57,6 +57,31 @@ class orderRepository {
             .await()
 
         orderDocRef.set(orderMap).await()
+
+        val configDoc=firestore.collection("config").document("seller")
+            .get().await()
+
+        val sellerUid=configDoc.getString("sellerUid")?:return
+
+        val itemsSummary=order.items.joinToString(","){
+            "${it.title} x ${it.quantity}"
+        }
+
+
+        val notification = hashMapOf(
+            "userId" to sellerUid,
+            "title" to "New Order Received",
+            "message" to "New order from $buyerName • ₹${order.totalAmount} • $itemsSummary",
+            "orderId" to orderId,
+            "read" to false,
+            "createdAt" to System.currentTimeMillis()
+        )
+
+        firestore.collection("notifications")
+            .document(sellerUid)
+            .collection("items")
+            .add(notification)
+            .await()
     }
 
     suspend fun getOrders(): List<Order> {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +18,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 
 import androidx.compose.runtime.Composable
@@ -50,7 +56,6 @@ import com.example.fashionverse.Cart.cartViewModelFactory
 import com.example.fashionverse.WishList.WishListItem
 import com.example.fashionverse.WishList.WishListViewModel
 import com.example.fashionverse.Sections.BottomBar
-import com.example.fashionverse.Sections.HomeScreenHeaderSection
 import com.example.fashionverse.ViewModels.ProductDetailViewModel
 import com.example.fashionverse.productDetailScreenSections.ProductAddToCartSection
 import com.example.fashionverse.productDetailScreenSections.ProductColorSelectorSection
@@ -142,8 +147,8 @@ fun ProductDetailScreen(
             .fillMaxSize()
             .padding(top = 30.dp),
         containerColor = homeScreenHeader,
-        topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) },
+        topBar = { ProductDetailHeader(onBackClick = { navController.popBackStack() }) },
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { internalPadding ->
 
@@ -323,6 +328,30 @@ fun ProductDetailScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductDetailHeader(onBackClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = homeScreenHeader,
+        shadowElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Black
+                )
             }
         }
     }

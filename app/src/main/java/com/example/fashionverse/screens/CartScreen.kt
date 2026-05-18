@@ -76,7 +76,7 @@ fun CartScreen(
         modifier = Modifier.fillMaxSize().padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) },
+        bottomBar = { BottomBar(navController = navController, cartCount = viewModel.totalQuantity) },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { internalpadding ->
 

@@ -89,7 +89,7 @@ fun SellerDashboardScreen(
             .padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) },
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
 
         // "+" button at the bottom right to add a new product

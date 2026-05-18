@@ -67,6 +67,10 @@ class orderViewModel(
         }
     }
 
+    fun refresh() {
+        fetchOrders()
+    }
+
     fun clearMessage() {
         successMessage = null
         errorMessage = null

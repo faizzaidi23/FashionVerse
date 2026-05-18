@@ -139,7 +139,7 @@ fun ProfileScreen(
             .padding(top = 30.dp),
         containerColor = homeScreenHeader,
         topBar = { HomeScreenHeaderSection() },
-        bottomBar = { BottomBar(navController = navController) },
+        bottomBar = { BottomBar(navController = navController, cartCount = 0) },
         snackbarHost = {
             SnackbarHost(hostState = snackBarHostState) { snackBarData ->
                 Snackbar(
