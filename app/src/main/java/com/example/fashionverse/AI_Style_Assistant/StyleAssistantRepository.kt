@@ -65,7 +65,7 @@ class StyleAssistantRepository {
     """.trimIndent()
 
         val requestBody = JSONObject().apply {
-            put("model", "llama3-8b-8192")
+            put("model", "llama-3.3-70b-versatile")
             put("messages", JSONArray().apply {
                 put(JSONObject().apply {
                     put("role", "user")
@@ -84,7 +84,11 @@ class StyleAssistantRepository {
         val response = client.newCall(request).execute()
         val responseBody = response.body?.string() ?: return@withContext emptyList()
 
-        val text = JSONObject(responseBody)
+        val jsonResponse = JSONObject(responseBody)
+        if (jsonResponse.has("error")) {
+            throw Exception(jsonResponse.getJSONObject("error").getString("message"))
+        }
+        val text = jsonResponse
             .getJSONArray("choices")
             .getJSONObject(0)
             .getJSONObject("message")

@@ -62,7 +62,7 @@ fun StyleAssistantScreen(
                 OutlinedTextField(
                     value = userInput,
                     onValueChange = { userInput = it },
-                    placeholder = { Text("e.g. something for a wedding under ₹1500") },
+                    placeholder = { Text("Ask what you want...") },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
@@ -75,7 +75,9 @@ fun StyleAssistantScreen(
                         unfocusedBorderColor = Color(0xFFCCCCCC),
                         cursorColor = Color.Black,
                         focusedTextColor = Color.Black,
-                        unfocusedTextColor = Color.Black
+                        unfocusedTextColor = Color.Black,
+                        focusedPlaceholderColor = Color.Black,
+                        unfocusedPlaceholderColor = Color.Black
                     )
                 )
                 IconButton(
